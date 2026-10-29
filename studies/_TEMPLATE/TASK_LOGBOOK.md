@@ -41,10 +41,14 @@ owner: study-worker
 
 ## Result
 
-<!-- The answer, and what it means physically. State comparability caveats BEFORE the
-     numbers: blinding family, Asimov vs data, PDF/order swap, card or freeze-list
-     difference, excluded points. Check the read against AN-25-085 / knowledge/, not
-     against the code. A number without a physics read is not a finished task. -->
+<!-- Written for a reader who did not follow the task (study-worker.md, "Writing ## Result
+     so it reads cold"): the one-line answer is in START HERE, not repeated here; define each quantity,
+     ratio and study-specific name (fit IDs, ad-hoc symbols) where you first use it — analysis-wide
+     jargon needs no explanation; state comparability caveats BEFORE
+     the numbers (on the fly vs cache vs fit, Asimov vs data, linear replica vs rabbit, blinding
+     family, PDF/order swap, card or freeze-list difference, excluded points); give each table or
+     figure a one-line takeaway; keep process (bisects, commits, retries) in ## Log; end with the
+     physics read, checked against AN-25-085 / knowledge/, not against the code. -->
 
 ---
 

@@ -93,6 +93,27 @@ just "it ran". So before you finish:
 - If a number contradicts what the study logbook or `knowledge/` says, say so explicitly
   rather than quietly reporting the new one.
 
+### Writing `## Result` so it reads cold
+
+`## Result` is read by someone who did not follow the task, often days later. Keep whatever
+structure suits the task, but make it readable on its own:
+
+- **Don't repeat START HERE**: the one-line answer lives there; the Result is the evidence.
+- **Define things where you introduce them**, in the sentence itself, not in a separate list:
+  "the QED effect per gen bin, K = σ(QED on)/σ(QED off)"; "the double ratio K(massive)/K(massless) − 1";
+  "O-S, today's model fitted to a SCETlib-QED truth". Jargon shared across the analysis (κF,
+  TNPs, regime IV, NLL′, Asimov, σ_UL, …) needs no explanation; names made up for this study or
+  task (fit IDs, ad-hoc symbols, binning nicknames) always do, and so does anything that lives
+  only in your scripts or another task's logbook. Say what each table cell is
+  (e.g. "max |change| / rms over the bins in that qT range").
+- **Caveats before the numbers** (above), briefly: what kind of evidence this is (on the fly vs
+  cache vs fit, Asimov vs data, linear replica vs rabbit) and what it does not test.
+- **Give each table or figure a one-line takeaway** ("≤ 3e-4, i.e. 3–5 % of the QED effect:
+  negligible").
+- **Keep process out of `## Result`**: bisection trails, commit hashes and retries go in `## Log`,
+  with a pointer from the Result.
+- **End with the physics read.**
+
 ## 6. Don't disturb other sessions
 
 Another session may own a running production job. Don't kill, relaunch, or clean up
