@@ -54,6 +54,21 @@ The full correction grid (1 Q × 17 |Y| × 70 qT = 1190 bins) becomes 357 jobs:
   then removal. The release and remove limits meet, so no job sits held forever (see the
   5 TeV W run lesson in memory).
 
+## What a cache records about its build
+
+- **`git`** (MR !25, 94613d9): JSON text with `{commit, branch, diff}`, where `diff` is
+  `git diff HEAD` of the SCETlib checkout. Every cache written through
+  `scetlib_cache.save_cache` gets it, condor shards included. A condor job has no `.git`,
+  so `submit` ships the same three strings in the tarball (`GIT_INFO.json`).
+  `merge_bin_caches` and `merge_shards` copy it into the merged cache, and refuse shards
+  whose `git` differs. `submit` refuses to reuse a tarball made from a different commit
+  or diff. Read it with
+  `json.loads(str(np.load(cache)['git']))`. Caches built before this have no `git` field.
+- **The fingerprint** is a string inside the rules and fixed-order blobs: physics settings
+  (boson, orders, PDF, Ecm, scales, tolerances, alphas, EW), with no bins and no code
+  version. The merge requires it to be identical in every shard and copies it unchanged.
+  The loader refuses a calculation whose fingerprint differs.
+
 ## Measured (2026-11-05)
 
 | what | number |

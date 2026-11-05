@@ -35,6 +35,11 @@ the WRemnants PR is up.
 ## Log
 
 ### 2026-11-05 (later)
+- Git provenance (Luca): every cache now stores `git` = {commit, branch, diff} as text
+  (`scetlib_cache.cache_arrays`); condor shards get it from `GIT_INFO.json` in the tarball;
+  both merges carry it and refuse mixed code; `submit` refuses a stale tarball. Validated
+  locally: shard + merged record 94613d9, merge --check bitwise, doctored shard refused.
+  MR !25 commit 94613d9 (pushed).
 - Condor test: all 4 shards back (rules 16.6 / 51.0 / 20.0 / 49.3 min on 2 cpus; 1-bin
   shards 45.9 MB, 2-bin ~76 MB), but `merge_pdfind_caches.py` refused: "wk_x_grid differs".
   Cause: numpy CPU dispatch. job0001 ran on an AVX-512 host (blade-03-02, like our submit
