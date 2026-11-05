@@ -117,6 +117,9 @@ Most of the framework knowledge lives under `knowledge/`:
 - What a `--scan` curve does and does not measure, its real cost, and `--scanSaveDetail`:
   `knowledge/20_frameworks/likelihood_scans.md`
 - Building an AD cache (which axis parallelises; measured 770-bin stage costs; never cost a build from a high-qT subset): `knowledge/20_frameworks/scetlib_ad_cache_build_parallelism.md`
+- Building an AD cache on HTCondor (one job per bin group on the CMS global pool, then merge; our account/paths in
+  `workflows/scetlibCacheCondor.sh`; keep cpu requests small; pilot the lowest-qT rows first):
+  `knowledge/20_frameworks/scetlib_ad_cache_condor_build.md`
 - Cache format versions and which build may read which cache (TWO incompatible v10s exist): `knowledge/20_frameworks/scetlib_cache_format_versions_and_pins.md`
 - Where an AD cache is accurate: exact for `lambda2_nu >= 0`, wrong for `lambda2_nu < 0` (nodes
   placed at the anchor; unwalled fits not trusted), and the qT [0, 0.5] cross-term defect (use

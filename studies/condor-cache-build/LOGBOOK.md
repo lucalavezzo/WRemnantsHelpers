@@ -1,0 +1,100 @@
+---
+title: SCETlib AD cache build over HTCondor
+slug: condor-cache-build
+status: active
+created: 2026-11-05
+updated: 2026-11-05
+---
+
+# SCETlib AD cache build over HTCondor — logbook
+
+**Goal:** build a SCETlib autodiff cache as one HTCondor job per bin (or per small
+cost-balanced bin group) on the CMS global pool, collect the shards and merge them into
+one cache. Second deliverable: retire the WRemnants wrapper
+`scripts/rabbit/scetlib_ad/build_scetlib_ad_cache.py` -- WRemnants keeps only complete
+SCETlib runcards (grid included) and points at SCETlib for the build.
+Done when a condor-built, merged cache loads and replays its bins as the shards did, and
+the WRemnants PR is up.
+
+---
+
+## START HERE (status as of 2026-11-05)
+
+- **State:** driver on SCETlib `condor-cache-build-main` (12262d5, off autodiff-sigmaul, local,
+  not pushed); local merge+check bitwise for both cache types; condor 6-bin test (old-branch
+  build, cluster 3866245) 2/4 shards back, merge+check auto-runs on completion
+  (`/work/.../scetlib-condor-cache/test/merge_condor.log`). WRemnants part -> PR #758 (other session).
+- **Next action:** read the condor merge result; lower default cpus 8 -> 2-4 (8-cpu jobs did not
+  match); undraft MR !25 once the condor merge --check passes.
+- **Blocking on:** the condor test merge result, then undraft MR !25.
+- **Running:** condor cluster 3866245 (rundir `/ceph/.../alphaS/condor_cache_test/pdfind_6bin`).
+- **Summary:** not written yet
+
+---
+
+## Log
+
+### 2026-11-05 (later)
+- Defaults lowered to 4 cpus / 8 GB (8-cpu jobs never matched); amended -> 5f6058d. Pushed as
+  `condor-cache-build`, **draft MR !25** -> autodiff-sigmaul:
+  https://gitlab.cern.ch/scetlib/contrib/scetlib-cms/-/merge_requests/25 . Undraft after the
+  condor 6-bin merge --check passes.
+- REBASED onto `origin/autodiff-sigmaul` (4dcbd05) so the MR is standalone, not stacked on
+  Valentina's unmerged `-PDF-rebase` (23 commits): branch `condor-cache-build-main`, commit
+  12262d5, worktree `/work/submit/lavezzo/alphaS/scetlib-condor-cache-main/scetlib-cms`
+  (built, DATA_DIR in-tree). `--pdf-independent` / `merge_pdfind_caches.py` do not exist there;
+  `merge` refuses PDF-independent shards with a clear message when the merger is absent.
+  Re-validated: 2-bin PDF-dependent local build + merge --check 2 -> bitwise equal
+  (`/work/.../scetlib-condor-cache-main/test/merge_test_dep.log`). The old branch
+  `condor-cache-build` (0f555ce) is superseded.
+- WRemnants side: the other session folds a9e903f5 into WMass/WRemnants PR #758 (no separate PR).
+- WRemnants cleanup (a9e903f5, `scetlib-ad-runcards`) HANDED OFF to the session "Ct18Z fits
+  with/without lattice constraints" (session_011Fr8FzWq9w8EEJZNAbpC3a), which owns the
+  WRemnants PR cleanup: push + PR are theirs. Depends on the SCETlib MR for condor_cache_build.py.
+- Condor test cluster 3866245 (2 cpus): job0000 back, 26 min wall at Caltech, 45.9 MB, exit 0.
+- Build of `condor-cache-build` @ ee05461: bootstrap rc=0 (`logs/build.log`), DATA_DIR =
+  worktree `share/scetlib`, image = wmassdevrolling:latest (python 3.13 extension).
+- Driver written (uncommitted, SCETlib worktree): `examples/matched_ad/condor_cache_build.py`
+  (`submit`/`status`/`resubmit`/`merge [--check N]`) + `condor_cache_job.sh`. `submit` is
+  stdlib-only (runs on the py3.9 host, no stubs); `merge` runs in the container. Image
+  symlink resolved at submit (`:latest` moves). Retry: on_exit_hold + release/remove at 4 starts.
+- Local timing, 1 bin (qT 2-2.5, |Y| 0-0.5), `--pdf-independent --n-train 9`, rel 1e-3,
+  8 threads: **5.3 min, 46.7 MB shard, 0.73 GB peak RSS** (`/work/.../scetlib-condor-cache/test/local_one.log`).
+  Note: bare `singularity exec` has no LHAPDF_DATA_PATH; the job script sets it (cvmfs).
+- Runtime tarball (build/lib+bin, py, prod/scetlib_run, examples/matched_ad, setup.sh,
+  CT18ZNNLO beamfunc dereferenced): 287 MB, 202 s to write.
+- Condor test: 6-bin runcard `test/test6.conf` (qT 1.5-3, |Y| 0-1, rel 1e-3) -> 4 jobs,
+  cluster 3866244, rundir `/ceph/.../alphaS/condor_cache_test/pdfind_6bin`.
+- WRemnants cleanup committed locally (NOT pushed): worktree
+  `/home/submit/lavezzo/alphaS/WRemnants-scetlib-ad-runcards`, branch `scetlib-ad-runcards`
+  off upstream/main, a9e903f5 -- deletes `build_scetlib_ad_cache.py`, FranksVals runcard gets
+  `[Grid_*]` (1190 bins = 357 condor jobs, 68 single low-qT), README build section rewritten.
+
+### 2026-11-05
+- Opened. Code lives in SCETlib, branch `condor-cache-build` off
+  `origin/autodiff-sigmaul-PDF-rebase` (ee05461), worktree
+  `/work/submit/lavezzo/alphaS/scetlib-condor-cache/scetlib-cms`; clad reused (pin
+  d93318b5 unchanged). Build recipe `/work/.../scetlib-condor-cache/build_lib.sh`:
+  `scetlib_DATA_DIR` = the worktree's own `share/scetlib` (beamfunc sets symlinked in),
+  because the OSG wrapper binds the sandbox onto the build path -- a DATA_DIR in the
+  reference tree would not exist on a remote worker.
+- Starting point: Valentina's `examples/matched_ad/merge_pdfind_caches.py` (2026-11-04,
+  PDF-independent caches only) and `scetlib_cache.merge_bin_caches` (PDF-dependent;
+  f24da4c lets it take member-less shards). Per-job slicing = `prepare_cache.py --bins LO:HI`.
+- What the WRemnants wrapper adds over `prepare_cache.py`: only the grid -> runcard
+  `[Grid_*]` writing (defaults = shipped corrections' 70 qT x 17 |Y| x Z window). It lacks
+  `--pdf-independent`, and its `--n-train` default (9) differs from upstream's
+  `max(9, 1.5 n_params)` -- a condor build must pass `--n-train` explicitly to match production.
+
+---
+
+## Decisions
+
+- 2026-11-05 — driver lives in SCETlib next to `prepare_cache.py` and the merger, on a
+  branch off `-PDF-rebase`; not pushed to Valentina's branch without asking — Luca.
+- 2026-11-05 — both cache types, merger auto-detected from the shards — Luca.
+- 2026-11-05 — cost-balanced job groups (1 bin/job at low qT, groups higher up) — Luca.
+- 2026-11-05 — CMS global pool / OSG with xrdcp'd runtime tarball, reusing
+  `prod/scetlib_run`'s submit pattern — Luca.
+- 2026-11-05 — WRemnants keeps complete runcards (with `[Grid_*]`, NOT a datacard-derived
+  grid: that leaves |Y|>2.5 uncorrected) and deletes `build_scetlib_ad_cache.py` — Luca.
