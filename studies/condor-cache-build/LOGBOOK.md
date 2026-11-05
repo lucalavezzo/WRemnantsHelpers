@@ -35,6 +35,15 @@ the WRemnants PR is up.
 ## Log
 
 ### 2026-11-05 (later)
+- Condor test: all 4 shards back (rules 16.6 / 51.0 / 20.0 / 49.3 min on 2 cpus; 1-bin
+  shards 45.9 MB, 2-bin ~76 MB), but `merge_pdfind_caches.py` refused: "wk_x_grid differs".
+  Cause: numpy CPU dispatch. job0001 ran on an AVX-512 host (blade-03-02, like our submit
+  node), the others on AVX2 hosts; `np.geomspace(1e-4,1,400)` differs by 1 ulp at 15/400
+  points (fo_projection_grid 4, fo_wk_grid 15). Reproduced locally:
+  `NPY_DISABLE_CPU_FEATURES="X86_V3 X86_V4 ..."` turns our grid into the AVX2 sites' grid.
+  Fix: the job wrapper pins baseline dispatch (MR !25, new commit 3ceca8e; a force-push to
+  amend was refused, so it is a 2nd commit). Old v4 shard kept as
+  `shards/job0001_b1-3.npz.v4grid`; job0001 resubmitted (cluster 3866260), merge queued.
 - Defaults lowered to 4 cpus / 8 GB (8-cpu jobs never matched); amended -> 5f6058d. Pushed as
   `condor-cache-build`, **draft MR !25** -> autodiff-sigmaul:
   https://gitlab.cern.ch/scetlib/contrib/scetlib-cms/-/merge_requests/25 . Undraft after the

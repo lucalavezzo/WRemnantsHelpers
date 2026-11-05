@@ -63,6 +63,7 @@ The full correction grid (1 Q × 17 |Y| × 70 qT = 1190 bins) becomes 357 jobs:
 | 1 bin, PDF-dependent `--pdf-eig 1 --as-pair off`, local 8 threads | 5.7-8.0 min, 1.2 MB |
 | tarball write (CT18ZNNLO only) | 202 s |
 | merge + `--check 2`, 2 bins | ~1 min, 0.7-1.5 GB |
+| 2-bin jobs, qT 2-3, condor 2 cpus (Caltech, Wisconsin) | rules 49-51 min, ~76 MB |
 
 Validation: merged caches replay their shards **bit for bit** (values and Jacobian) for
 both PDF-dependent (`merge_bin_caches`) and PDF-independent (`merge_pdfind_caches.py`,
@@ -93,6 +94,18 @@ two lowest qT rows first** (a runcard with only those qT edges) before submittin
 6. **Shards are not bit-reproducible.** A rebuilt bin differs from an earlier build of it
    at about 1e-4. `--check` compares the merged cache with ITS OWN shards. Never compare a
    condor-built cache with a single-machine one and expect zeros.
-7. **The fit needs the runcard and the cache together.** `merge` copies the runcard next
+7. **numpy's CPU dispatch differs across hosts.** On an AVX-512 (x86-64-v4) host,
+   `np.geomspace` comes out one ulp away from an AVX2 host at about 15 of 400 points
+   (numpy 2.4 in the container). The PDF-independent W_k and FO x grids are built that way
+   and stored in every shard, and `merge_pdfind_caches.py` requires them to be identical.
+   On the first condor test, the one shard from an AVX-512 node (`blade-03-02`) would not
+   merge with the three from AVX2 nodes: "wk_x_grid differs". The job wrapper now sets
+   `NPY_DISABLE_CPU_FEATURES="X86_V3 X86_V4 AVX512_ICL AVX512_SPR"`, so every host computes
+   the baseline result (MR !25, 3ceca8e). Disabling a feature a host lacks only raises an
+   ImportWarning in numpy. Our submit node is AVX-512 too, so a cache built there by hand
+   will not merge with condor shards. The same applies to any other quantity a cache must
+   share bit for bit across processes. Reproduce with `NPY_DISABLE_CPU_FEATURES` and a
+   `np.geomspace(1e-4, 1, 400)` comparison.
+8. **The fit needs the runcard and the cache together.** `merge` copies the runcard next
    to the merged cache as `<name>.conf`. A PDF-dependent cache carries no setup recipe of
    its own; the same is true of a single-machine build.
