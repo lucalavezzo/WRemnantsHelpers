@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build a SCETlib autodiff cache on HTCondor (CMS global pool, from submit), one job per
 # bin group, and merge it. A thin wrapper around SCETlib's
-# examples/matched_ad/condor_cache_build.py (MR !25) with OUR defaults: paths, image,
+# examples/matched_ad/condor_cache_build.py (MR !25, on autodiff-sigmaul-PDF-rebase) with OUR defaults: paths, image,
 # account, proxy. Recipe, numbers and pitfalls: knowledge/20_frameworks/scetlib_ad_cache_condor_build.md
 #
 #   scetlibCacheCondor.sh build                       # once per SCETlib checkout (in-tree DATA_DIR)

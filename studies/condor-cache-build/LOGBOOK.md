@@ -26,13 +26,24 @@ the WRemnants PR is up.
   (`/work/.../scetlib-condor-cache/test/merge_condor.log`). WRemnants part -> PR #758 (other session).
 - **Next action:** read the condor merge result; lower default cpus 8 -> 2-4 (8-cpu jobs did not
   match); undraft MR !25 once the condor merge --check passes.
-- **Blocking on:** the condor test merge result, then undraft MR !25.
+- **Blocking on:** condor merges of 3870088 + 3870079, then undraft MR !25 (now -> autodiff-sigmaul-PDF-rebase).
 - **Running:** condor cluster 3866245 (rundir `/ceph/.../alphaS/condor_cache_test/pdfind_6bin`).
 - **Summary:** not written yet
 
 ---
 
 ## Log
+
+### 2026-11-06 (later)
+- MR !25 RETARGETED (Luca) to `autodiff-sigmaul-PDF-rebase` (Valentina's !24), scope = condor scripts
+  + log_grid fix + git provenance; numpy pin dropped. Done without rewriting history: merged her
+  branch into ours (d992181), then eee6429 (merge_pdfind_caches carries `git`), 66d64c7 (log_grid),
+  b4501cf (revert pin, CPU log kept); fast-forward push. MR diff vs her branch: 7 files, +719/-2.
+  Worktree `/work/submit/lavezzo/alphaS/scetlib-condor-cache-main/scetlib-cms` REBUILT on the merged
+  code (logs/build2.log, rc=0). Validated at b4501cf locally: 2 PDF-independent bins -> merge --check
+  bitwise; shards + merged carry git b4501cf; grids == log_grid. Still draft until the condor runs
+  3870088 (PDF-independent, log_grid, no pin) and 3870079 (PDF-dependent) merge cleanly.
+  The standalone `pdfind-deterministic-grid` branch (ed828c6) is no longer needed.
 
 ### 2026-11-06
 - Root fix for the PDF-independent grid mismatch (Luca: fix it now, her branch merges soon):

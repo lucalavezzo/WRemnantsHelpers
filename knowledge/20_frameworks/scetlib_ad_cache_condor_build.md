@@ -2,7 +2,7 @@
 
 How to build a cache as one condor job per bin group on the CMS global pool from submit,
 and merge it. The driver is SCETlib's `examples/matched_ad/condor_cache_build.py`
-(MR !25 into `autodiff-sigmaul`). Our wrapper, which carries our paths and defaults, is
+(MR !25, into Valentina's `autodiff-sigmaul-PDF-rebase`, i.e. riding with !24). Our wrapper, which carries our paths and defaults, is
 `workflows/scetlibCacheCondor.sh`. For why the build splits by bin and not by member,
 and what each stage costs, see `scetlib_ad_cache_build_parallelism.md`. Study record:
 `studies/condor-cache-build/`.
@@ -24,7 +24,7 @@ workflows/scetlibCacheCondor.sh merge <name> --check 3
 ```
 
 Defaults in the wrapper:
-- The checkout is `SCETLIB_CONDOR_SRC`, currently `/work/submit/lavezzo/alphaS/scetlib-condor-cache-main/scetlib-cms`, branch `condor-cache-build`.
+- The checkout is `SCETLIB_CONDOR_SRC`, currently `/work/submit/lavezzo/alphaS/scetlib-condor-cache-main/scetlib-cms`, branch `condor-cache-build` (on top of `autodiff-sigmaul-PDF-rebase`).
 - Run directories go under `/ceph/submit/data/group/cms/store/user/$USER/alphaS/scetlib_caches/`.
 - The runcard is WRemnants' `scripts/rabbit/scetlib_ad/conf/Z_CT18Z_N3p0LL_FranksVals.conf`. It carries the correction grid in `[Grid_*]` as of WMass/WRemnants PR #758; before that the runcard had no grid, and `submit` refuses it.
 - `--n-train 9` is always passed, because every production cache used 9.
@@ -109,27 +109,26 @@ two lowest qT rows first** (a runcard with only those qT edges) before submittin
 6. **Shards are not bit-reproducible.** A rebuilt bin differs from an earlier build of it
    at about 1e-4. `--check` compares the merged cache with ITS OWN shards. Never compare a
    condor-built cache with a single-machine one and expect zeros.
-7. **numpy's CPU dispatch differs across hosts, so PDF-INDEPENDENT shards may not merge.**
-   On an AVX-512 (x86-64-v4) host, `np.geomspace` comes out one ulp away from an AVX2 host
-   at 4 of 120 and 15 of 400 points (numpy 2.4 in the container). The PDF-independent W_k
-   and FO x grids are built that way and stored in every shard, and `merge_pdfind_caches.py`
-   requires them to be identical. In the first condor test, one shard from an AVX-512 node
-   (`blade-03-02`) would not merge with three from AVX2 nodes ("wk_x_grid differs").
+7. **numpy's CPU dispatch differs across hosts. Fixed at the source by `log_grid` (MR !25).**
+   The PDF-independent x grids came from `np.geomspace`. On an AVX-512 node vs AVX2 nodes they
+   differed by one ulp at 4 of 120 and 15 of 400 points, and one further node
+   (`g27n01.hep.wisc.edu`) differed again even with numpy dispatch pinned
+   (`NPY_DISABLE_CPU_FEATURES`). `merge_pdfind_caches.py` requires the grids to be identical,
+   so it refused to merge ("wk_x_grid differs").
 
-   **Pinning numpy dispatch does NOT fully fix it.** The job wrapper now sets
-   `NPY_DISABLE_CPU_FEATURES="X86_V3 X86_V4 AVX512_ICL AVX512_SPR"` (MR !25), and locally
-   that gives exactly the AVX2 result. But the pinned rerun on `g27n01.hep.wisc.edu` still
-   differed at 1 of 120 points from the three unpinned AVX2 shards, and from every path we
-   can emulate locally. The real fix is in the grid code (Valentina's
-   `scetlib_fo_pdfind.py:273` and `prepare_cache.py`): build these grids in a way that does
-   not depend on the CPU. Until then, a multi-host PDF-independent build is not guaranteed
-   to merge. Our submit node is AVX-512, so a hand-built cache there will not merge with
-   condor shards either.
+   Fix: `scetlib_cache.log_grid(xmin, n)` computes each point in decimal arithmetic at 40
+   digits and rounds once, so the bits are the same on every machine. Every point is within
+   0.5 ulp of an 80-digit reference; `np.geomspace` was off by up to 8.5 ulp. Both grid sites
+   use it: `prepare_cache.py` for the resummed W_k grid, and `scetlib_fo_pdfind.py` for the
+   fixed-order projection and singular W_k grids. The numpy pin was dropped.
 
-   **PDF-DEPENDENT caches (production) are not exposed.** `merge_bin_caches` compares only
-   global quantities that come from the C++ and the runcard (anchor, names, rule options,
-   fingerprints). Per-bin numerics stay inside the bin. Each job logs its CPU and numpy's
-   active dispatch groups (`=== cpu ...`), so a mismatch can be diagnosed.
+   **A caution that still applies:** shards built before this fix (`np.geomspace` grids) do
+   not merge with shards built after it. Rebuild every shard from one checkout. The `git`
+   check refuses the mix anyway.
+
+   The C++ side already reproduces across hosts: merging shards from three sites deduplicated
+   5814 W_k rows, all bit-identical. PDF-dependent merges compare only quantities that come
+   from the C++ and the runcard. Each job logs its CPU and numpy's dispatch groups (`=== cpu`).
 8. **The fit needs the runcard and the cache together.** `merge` copies the runcard next
    to the merged cache as `<name>.conf`. A PDF-dependent cache carries no setup recipe of
    its own; the same is true of a single-machine build.
