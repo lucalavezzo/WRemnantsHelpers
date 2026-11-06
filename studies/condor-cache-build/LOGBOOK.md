@@ -20,19 +20,24 @@ the WRemnants PR is up.
 
 ## START HERE (status as of 2026-11-05)
 
-- **State:** driver on SCETlib `condor-cache-build-main` (12262d5, off autodiff-sigmaul, local,
-  not pushed); local merge+check bitwise for both cache types; condor 6-bin test (old-branch
-  build, cluster 3866245) 2/4 shards back, merge+check auto-runs on completion
-  (`/work/.../scetlib-condor-cache/test/merge_condor.log`). WRemnants part -> PR #758 (other session).
-- **Next action:** read the condor merge result; lower default cpus 8 -> 2-4 (8-cpu jobs did not
-  match); undraft MR !25 once the condor merge --check passes.
-- **Blocking on:** condor merges of 3870088 + 3870079, then undraft MR !25 (now -> autodiff-sigmaul-PDF-rebase).
-- **Running:** condor cluster 3866245 (rundir `/ceph/.../alphaS/condor_cache_test/pdfind_6bin`).
+- **State:** MR !25 validated (both condor runs bitwise), still Draft on GitLab; Luca merges.
+  WRemnants runcard/cleanup in PR #758 (other session).
+- **Next action:** after the merge: point `SCETLIB_CONDOR_SRC` at the merged branch build; pilot the
+  two lowest qT rows with production members before the full 357-job build.
+- **Blocking on:** Luca's merge of !25.
+- **Running:** nothing.
 - **Summary:** not written yet
 
 ---
 
 ## Log
+
+### 2026-11-06 (end)
+- BOTH condor validations PASS. PDF-independent + log_grid, no pin (3870088): 4 shards from 4 sites
+  merged, --check 4 bitwise, 34374 -> 22644 W_k rows (11730 shared rows bit-identical). PDF-dependent
+  (3870079): 4 shards (Purdue + 3 Wisconsin) merged, --check 4 bitwise; job0001 hit a slow node
+  (rules 101.6 min vs 25-37 elsewhere). MR !25 (b4501cf -> autodiff-sigmaul-PDF-rebase) still marked
+  Draft on GitLab: undrafting it from here was not permitted; Luca undrafts/merges.
 
 ### 2026-11-06 (later)
 - MR !25 RETARGETED (Luca) to `autodiff-sigmaul-PDF-rebase` (Valentina's !24), scope = condor scripts
