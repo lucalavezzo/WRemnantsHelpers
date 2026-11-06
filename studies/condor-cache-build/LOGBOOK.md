@@ -34,6 +34,16 @@ the WRemnants PR is up.
 
 ## Log
 
+### 2026-11-06
+- PDF-independent condor test, after the dispatch pin: the pinned rerun of job0001 (g27n01.hep.wisc.edu)
+  matches the baseline wk_x_grid (400) but differs at 1/120 points of fo_projection_grid from the
+  3 unpinned AVX2 shards, which match the locally emulated baseline exactly. A host path we cannot
+  emulate. Conclusion: the pin is not sufficient for PDF-independent multi-host merges; the fix
+  belongs in the grid code (Valentina; left alone per Luca). PDF-dependent merges compare only
+  C++/runcard-derived globals -> expected safe; testing that on condor now: cluster 3870079,
+  rundir `/ceph/.../condor_cache_test/pdfdep_6bin` (test6.conf, --pdf-eig 1 --as-pair off, 2 cpus,
+  commit c7068ae; jobs log `=== cpu` dispatch lines).
+
 ### 2026-11-05 (later)
 - Git provenance (Luca): every cache now stores `git` = {commit, branch, diff} as text
   (`scetlib_cache.cache_arrays`); condor shards get it from `GIT_INFO.json` in the tarball;
