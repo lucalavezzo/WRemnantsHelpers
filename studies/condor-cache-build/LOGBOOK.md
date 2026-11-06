@@ -35,6 +35,20 @@ the WRemnants PR is up.
 ## Log
 
 ### 2026-11-06
+- Root fix for the PDF-independent grid mismatch (Luca: fix it now, her branch merges soon):
+  `scetlib_cache.log_grid(xmin, n)` = decimal arithmetic at 40 digits, rounded once -> correctly
+  rounded log grid, same bits on every machine. Used at both grid sites (prepare_cache.py:524
+  resummed W_k; scetlib_fo_pdfind.py:273 FO projection + singular W_k). Checks: identical under
+  native/AVX2/baseline numpy paths; endpoints exact; max 0.5 ulp vs an 80-digit reference
+  (np.geomspace: up to 8.5 ulp, so new grids differ from old by a few ulp, ~1e-15 rel).
+  Side finding: merging the 3 same-grid shards from 3 different sites deduplicated 5814 shared
+  W_k rows, all bit-identical -> the C++ W_k side is already host-reproducible; only the numpy
+  grids were the problem.
+  Clean branch for an MR into Valentina's `autodiff-sigmaul-PDF-rebase` (!24): `pdfind-deterministic-grid`,
+  ed828c6, worktree `/work/submit/lavezzo/alphaS/scetlib-pdfind-grid` (local, not pushed).
+  End-to-end test WITHOUT the numpy pin: cluster 3870088, rundir `/ceph/.../condor_cache_test/pdfind_6bin_loggrid`
+  (test branch a4dc521); merge --check auto-runs (`/work/.../scetlib-condor-cache/test/merge_loggrid.log`).
+  If it passes: revert the pin in MR !25 (3ceca8e), keep the cpu log line.
 - PDF-independent condor test, after the dispatch pin: the pinned rerun of job0001 (g27n01.hep.wisc.edu)
   matches the baseline wk_x_grid (400) but differs at 1/120 points of fo_projection_grid from the
   3 unpinned AVX2 shards, which match the locally emulated baseline exactly. A host path we cannot
