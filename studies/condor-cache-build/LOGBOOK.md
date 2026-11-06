@@ -20,7 +20,7 @@ the WRemnants PR is up.
 
 ## START HERE (status as of 2026-11-05)
 
-- **State:** MR !25 validated (both condor runs bitwise), still Draft on GitLab; Luca merges.
+- **State:** MR !25 READY for review (49d45a2), both condor runs bitwise; Luca merges.
   WRemnants runcard/cleanup in PR #758 (other session).
 - **Next action:** after the merge: point `SCETLIB_CONDOR_SRC` at the merged branch build; pilot the
   two lowest qT rows with production members before the full 357-job build.
@@ -33,6 +33,10 @@ the WRemnants PR is up.
 ## Log
 
 ### 2026-11-06 (end)
+- Luca asked for review-ready: tidy commit 49d45a2 (dropped the missing-merger guard + docstring hedge
+  left from the autodiff-sigmaul target; numpy log line without platform.processor()); pushed;
+  MR !25 marked READY, description updated with the condor results; up to date with
+  autodiff-sigmaul-PDF-rebase (ee05461), no conflicts, 7 files. Luca merges.
 - BOTH condor validations PASS. PDF-independent + log_grid, no pin (3870088): 4 shards from 4 sites
   merged, --check 4 bitwise, 34374 -> 22644 W_k rows (11730 shared rows bit-identical). PDF-dependent
   (3870079): 4 shards (Purdue + 3 Wisconsin) merged, --check 4 bitwise; job0001 hit a slow node
