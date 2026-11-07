@@ -85,8 +85,8 @@ workflows/plotNPFunctions.sh LABEL1=<fitresults1> [LABEL2=<fitresults2> ...] -o 
   does this itself: after the main call it runs `rabbit_fit.py --externalPostfit fitresults_<PF>.hdf5 --noFit` (the
   covariance is loaded, no Hessian recomputed) with `--minimizerWarmStart auto`, the full spectral preconditioner
   and gtol 1e-5, ptll saturated test + hists only → `fitresults_<PF>_sat.hdf5`; `--saturated-from <fitresults>` reruns
-  just that call. It refuses to run if the imported rabbit lacks #194/#195. Gen-level templates (not through
-  fitterAD.sh): `ct18z-nominal-fits/261017-gen-cold-fits/scripts/run_fit.sh` + `run_pf.sh`. On LAT's ptll sub-fit: 4667 HVPs / 12.6 h plain (and NOT converged: frozen status 2) → 1504 HVPs
+  just that call. It refuses to run if the imported rabbit lacks #194/#195. Gen level: `workflows/fitterADGen.sh`
+  (below). On LAT's ptll sub-fit: 4667 HVPs / 12.6 h plain (and NOT converged: frozen status 2) → 1504 HVPs
   with the preconditioner alone (3.1×) → 982 HVPs / 3.2 h with both (4.75×), same minimum (q +1.7e-4). The
   preconditioner is the speed; the warm start is correctness (no false stops at releasing faces). Needs a rabbit
   build with #194 + #195 (+ #196 for face impacts): the production `main-plus-ours` tree (2d9f380) has none of them;
@@ -108,9 +108,14 @@ workflows/plotNPFunctions.sh LABEL1=<fitresults1> [LABEL2=<fitresults2> ...] -o 
 - **A NaN / negative global grouped "Data stat." is not a face effect.** The stat remainder is a difference of
   O(300) terms; when the Hessian minus the priors is indefinite (LAT: −0.022 held) it comes out ≈ 0, negative or NaN.
   Happens with or without faces (`261016-face-held-impacts` finding 3).
-- **Gen-level cards cannot go through `fitterAD.sh`** (it hardcodes `-m Project ch0 ptll` and has no
-  `--covarianceFit`). Use the two-pass scripts in `ct18z-nominal-fits/261017-gen-cold-fits/scripts/` (`common.sh`,
-  `run_fit.sh`, `run_pf.sh`) with `--blindingFrame data`, so gen and reco α_s differences share one blinding offset.
+- **Gen level (unfolded σ_UL): `workflows/fitterADGen.sh`** (2026-11-07), the AD copy of `theoryFitDirect.sh`.
+  Card step: `feedRabbitSigmaUL.py` with `-g <the cache-derived correction the unfolding's prior used>` and every
+  template the model replaces excluded (or `--card <existing>`). Fit step = `fitterAD.sh --constraints` with
+  `--covarianceFit --noBinByBinStat --noPostfitProfileBB`, `gen_level=1`, the ptVGen/absYVGen projections, and
+  `--blindingFrame data` (so gen and reco α_s share one blinding offset); `--lattice`, `--computeSaturatedProjectionTests`
+  (separate warm call → `_sat`), `--saturated-from` as in fitterAD.sh. Same commands as the two-pass scripts of
+  `ct18z-nominal-fits/261017-gen-cold-fits/scripts/` (dry-run checked). NB the card step on an `_adcorr*` prediction
+  needs the theory_fit_writer.py fixes of `z-data-unfolding/261009-ad-genlevel-fit`, not yet in WRemnants main.
 - Run via `mem_gate.sh <GB> <log> -- agent_setup.sh --scetlib <build> -- bash workflows/fitterAD.sh ...`. mem_gate
   re-splits its command with `bash -c "$*"`, so the `-f` value must be single-quoted INSIDE: `-f "'threads=128 -v 4'"`.
 - `plotNPFunctions.sh` wraps `scetlib_ad/np_function_plots.py` (WRemnants 74c7e3e3, with an AD-fitresult reader).
