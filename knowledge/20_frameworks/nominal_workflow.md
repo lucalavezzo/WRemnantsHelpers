@@ -35,6 +35,21 @@ python /home/submit/lavezzo/alphaS/gh/WRemnants/rabbit/bin/rabbit_print_impacts.
 - Grouped nuisance-variation plotting requires fitresult metadata persistence.
   - Ensure `rabbit_fit.py` writes `systs`, `systgroups`, and `systgroupidxs` into `meta`.
   - Then `rabbit_plot_hists.py --varGroupNames <group>` can build on-the-fly grouped bands from `hist_<fitType>_inclusive_variations`.
+- **Dilepton histmaker: "RDataFrame::Run: event loop was interrupted" is NOT an error (2026-12-17).** In a normal,
+  complete run (`mz_dilepton.py` unfolding histmaker, 46,936 files, exit 0, 2 h 14 min, output used downstream) the
+  message appears right after "begin event loop" and again late in the loop, and the progress counter then restarts
+  at file 0 and runs to 46936/46936: the files are traversed twice (the mechanism was inferred from the log, not
+  read from narf/WRemnants code). Do not kill a run for it; one ~30 min restart was wasted that way.
+  Evidence: `studies/ad-stack-benchmark/261217-chain-run/logs/histmaker_hqs24.log` (lines ~492-517), study LOGBOOK
+  Log 2026-12-17 15:20 and 17:10.
+- **Slow histmaker = the shared `/scratch` NFS, not your job (2026-12-17).** The NanoAOD at
+  `/scratch/submit/cms/wmass/NanoAOD/` is NFS4 from `submit30:/export/scratch`. When the server is saturated the
+  histmaker runs at ~1e5 evt/s (13.9 h and not done) instead of ~1-2e6 (whole run 2 h 14 min). **How it looks:** node
+  half idle with high iowait, ~290 threads in D state; `dd iflag=direct` gives ~110 MB/s for one file and ~120 MB/s
+  for 8 in parallel (no scaling); `mountstats`/`nfsiostat` show ~1 ms server RTT but **seconds of client-side queue
+  per READ** (4.5 s/op measured) while the 100 Gb NIC is idle. Nothing to fix on our side: wait or ask the submit
+  admins (a `/scratch` restart fixed it). Evidence: `studies/ad-stack-benchmark/LOGBOOK.md` Log 2026-12-17 09:00-09:30
+  and 14:50; `261217-chain-run/LOGBOOK.md`.
 - **`rabbit_fit.py --freezeParameters` syntax (verified 2026-04-27):** `argparse` is configured with `nargs="+"` (`rabbit/parsing.py:248-251`) — parameters must be **space-separated**, not comma-separated. Comma-separated input becomes a single regex with no matches, so the fit silently runs without freezing anything. Same applies to `--unblind` and other `nargs="+"` flags. Each entry is matched as an exact name *or* a `re.match` (start-anchored) regex; mixing exact and regex entries in a single call is supported (the helper returns the union and de-duplicates). Anchor with `^name$` if you need exact-only.
 - **Historical bug fixed 2026-05-01 in `rabbit/fitter.py:match_regexp_params`:** prior to this date the helper used by `--freezeParameters` and `--unblind` returned **only** exact matches whenever *any* entry in the list happened to match a parameter name exactly — silently dropping every regex entry passed alongside it. Symptom: e.g. `--freezeParameters mb_up pdfMSHT20mbrange.*` froze only `mb_up` (regex pass skipped), and the fit then iterated indefinitely because the data wanted `mb_up` to move at ~-1.5σ but it was clamped. To check a suspect fit from before 2026-05-01, grep its log for `Updated list of frozen params` and compare to the input list. Fits run on or after 2026-05-01 use the union of exact + regex matches.
 - **POI blinding is a name-seeded constant offset on the NOI central value (αs, mW).** The reported best-fit is `true + offset`, where `offset` is deterministic from the NOI name — so it is **the same across every fit**. Consequences: (1) a large reported pull (e.g. αs postfit ≈ −8.61) is **not a physical location** — the theory prediction is evaluated near the *true* (unknown, ~nominal) value, not at the offset; do **not** inject the reported value as an Asimov truth. (2) **σ is not blinded** — a constant offset shifts the center, not the width — so uncertainty (and correlation) comparisons across fits are directly valid. (3) **Central-value *deltas* between fits are meaningful** (the offset cancels), so you can read how much αs shifted between two fits, but the absolute is hidden until `--unblind`.
@@ -79,6 +94,13 @@ workflows/plotNPFunctions.sh LABEL1=<fitresults1> [LABEL2=<fitresults2> ...] -o 
   time; no cold main fit was ever faster with it (`ct18z-nominal-fits/261015-trustconstr-precondition`, Log
   2026-10-15 16:10). `fitterAD.sh --constraints` therefore runs its main call without `--precondition`, and the
   saturated test (the only minimisation in the post-fit, where the preconditioner pays) as its own call (next bullet).
+- **Faster two-leg main fit (measured, now the `fitterAD.sh --constraints` default since 6af19bc (2026-12-20; `--gauss-newton` for the GN first leg, `--single-leg` for the old behaviour), 2026-12-20):** Gauss-Newton cold for ~150-200 iterations
+  (`--minimizerParamModelCurvature approximate --minimizerMaxiter N`), then a warm exact trust-constr leg from its full
+  vector with the full spectral preconditioner: 5.2× less CPU than one cold exact leg, same minimum, on the HQ s24
+  card (`studies/ad-stack-benchmark/261219-recipe-retime`). GN alone never converges with `--constraints` and its
+  endpoint crashes the post-fit; since 6af19bc (2026-12-20) `fitterAD.sh --constraints` runs the two-leg fit by
+  default (exact 40 → preconditioned exact; `--gauss-newton` = GN 200 → preconditioned exact; `--single-leg` = old),
+  validated 2.5× / 3.9× vs the one-leg fit (`studies/ad-stack-benchmark/261220-fitterad-two-leg`). Cap, dependencies and caveats: `rabbit_minimizer_tolerances.md` "Cold AD fits with hard constraints".
 - **Saturated sub-fits and other warm legs: warm start + full spectral preconditioner** (rabbit #194 merged
   2026-10-19 df99d93: `--precondition` works under trust-constr via the chain rule; #195 `--minimizerWarmStart
   auto|on|off`, READY not merged as of 2026-10-20). `fitterAD.sh --constraints --computeSaturatedProjectionTests`
@@ -105,6 +127,13 @@ workflows/plotNPFunctions.sh LABEL1=<fitresults1> [LABEL2=<fitresults2> ...] -o 
   impacts were already correct; a curved-face correction of the stat remainder was proposed and RETRACTED (the plain
   remainder is exact against the eliminated fit). Evidence: `ct18z-nominal-fits/261016-face-held-impacts`
   (tests/test_face_held_impacts.py, rabbit 1ecae8a). Check the log's `[constraints] active:` lines before reading impacts.
+- **The face flag can be missed at a zero multiplier, so check Asimov fits for it.** NNLL-central Asimov fits sit on
+  λ4_ν ≥ 0 with multiplier ~0. Sometimes the log then says "no constraint is active" and the saved covariance is
+  interior: σ(α_s) ~1.73-1.77 instead of the face-held ~1.17-1.23. The impacts are inflated too. This is not
+  deterministic per cache: on the same cache and rabbit a0e8323, TAPE_A flagged the face (multiplier 2e-13) and
+  CENTRAL_A (main card) did not. If the face is missing, condition on λ4_ν (Schur complement of the saved covariance),
+  and do not quote that fit's rabbit impacts (`qed-isr/261103-qed-scheme-fits` Finding 4,
+  `qed-tape-validation/261109-central-fit` Finding 4, `261109-tape-vs-frozen-fits` Finding 4; 2026-11).
 - **A NaN / negative global grouped "Data stat." is not a face effect.** The stat remainder is a difference of
   O(300) terms; when the Hessian minus the priors is indefinite (LAT: −0.022 held) it comes out ≈ 0, negative or NaN.
   Happens with or without faces (`261016-face-held-impacts` finding 3).
@@ -126,6 +155,8 @@ workflows/plotNPFunctions.sh LABEL1=<fitresults1> [LABEL2=<fitresults2> ...] -o 
   Validation: `studies/ct18z-nominal-fits/261015-np-functions-tool`.
 
 ## Last Updated
+- 2026-12-20 (AD section: GN → warm preconditioned exact two-leg fit, measured not adopted; from `studies/ad-stack-benchmark`)
+- 2026-12-19 (histmaker "event loop was interrupted" is benign; /scratch NFS slowness signature; from `studies/ad-stack-benchmark`)
 - 2026-10-20 (AD section: cold-vs-warm preconditioning, warm-leg post-fit recipe, face-held impacts, gen route; from `studies/ct18z-nominal-fits`)
 
 ## Source

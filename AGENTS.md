@@ -104,8 +104,11 @@ Most of the framework knowledge lives under `knowledge/`:
 - Environment, container, and bootstrap: `knowledge/10_environment/runtime_bootstrap.md`
 - CERN GitLab from this machine (token at `~/.cern_gitlab_pat`, MRs/issues via API or push options): `knowledge/10_environment/cern_gitlab_api.md`
 - Nominal workflow and rabbit pitfalls: `knowledge/20_frameworks/nominal_workflow.md`, `knowledge/20_frameworks/profile_likelihood_pitfalls.md`
-- Minimizer tolerances, why trust-constr never converges, safe `--earlyStopping`: `knowledge/20_frameworks/rabbit_minimizer_tolerances.md`
+- Minimizer tolerances, why trust-constr never converges, safe `--earlyStopping`; cold AD fits with hard constraints (GN never converges alone; GN ~150-200 it → warm preconditioned exact leg is ~5× faster; the slow tail is a TMD valley, one-model evidence): `knowledge/20_frameworks/rabbit_minimizer_tolerances.md`
 - Gen-level (unfolded sigmaUL) fits with the NP param model: `knowledge/20_frameworks/gen_level_sigmaul_fit.md`
+- QED ISR order steps κ on the AD tape (`qed_nuisances`, the [QED] check, refusals; nominal B′ = NLL′ central): `knowledge/20_frameworks/scetlib_ad_qed_tape.md`
+- SCETlib/clad image: v69 for SCETlib on post-!32 `autodiff-sigmaul` (clad scetlib-fixes-v2.5 takes LLVM 23), v67 only for the old 683c31a-era ports and their caches; never mix a build across images: `knowledge/10_environment/runtime_bootstrap.md`
+- Crossing WRemnants c838fc63 → main (changed defaults `--cvhBadModules sf`, `--muonScaleVariation onnxReweight`; process `Z`): `knowledge/20_frameworks/wremnants_main_revision_c838fc63.md`
 - Theory weights and corrections (the histmaker weight formulas): `knowledge/20_frameworks/theory_weights_and_corrections.md`
 - Frozen-nominal and validation: `knowledge/20_frameworks/frozen_nominal_spec.md`, `knowledge/20_frameworks/validation_contract.md`
 - Histmaker xnorm gen-total drift (+0.240 %, unattributable — never compare gen totals across WRemnants revisions): `knowledge/20_frameworks/histmaker_xnorm_gen_total_drift.md`
@@ -116,11 +119,12 @@ Most of the framework knowledge lives under `knowledge/`:
   `knowledge/20_frameworks/scetlib_diff_scales_caveats.md`
 - What a `--scan` curve does and does not measure, its real cost, and `--scanSaveDetail`:
   `knowledge/20_frameworks/likelihood_scans.md`
-- Building an AD cache (which axis parallelises; measured 770-bin stage costs; never cost a build from a high-qT subset): `knowledge/20_frameworks/scetlib_ad_cache_build_parallelism.md`
+- Building an AD cache (which axis parallelises; measured 770-bin stage costs; never cost a build from a high-qT subset; 96-128 threads per qT [0, 0.5] bin from the start; cap OpenBLAS threads for parallel local builds): `knowledge/20_frameworks/scetlib_ad_cache_build_parallelism.md`
 - Building an AD cache on HTCondor (one job per bin group on the CMS global pool, then merge; our account/paths in
   `workflows/scetlibCacheCondor.sh`; keep cpu requests small; pilot the lowest-qT rows first):
   `knowledge/20_frameworks/scetlib_ad_cache_condor_build.md`
-- Cache format versions and which build may read which cache (TWO incompatible v10s exist): `knowledge/20_frameworks/scetlib_cache_format_versions_and_pins.md`
+- Which SCETlib checkouts exist (current `/work/.../alphaS/scetlib-cms` on `autodiff-sigmaul`, v69; legacy readers for old caches, v67), cache format versions and which build may read which cache: `knowledge/20_frameworks/scetlib_cache_format_versions_and_pins.md`
+- SCETlib-AD heavy-quark nuisances (`hq_blend*`, `hq_mum_*`): a runcard factor f acts like AD θ = 2·log2 f, so a unit prior may be √2, not 2 (OPEN): `knowledge/20_frameworks/scetlib_ad_heavy_quarks.md`
 - Where an AD cache is accurate: exact for `lambda2_nu >= 0`, wrong for `lambda2_nu < 0` (nodes
   placed at the anchor; unwalled fits not trusted), and the qT [0, 0.5] cross-term defect (use
   `merged_full_bin0xzero`), and the MSHT20 mb-threshold staircase in `resumTransition2` (EDM unusable
@@ -129,9 +133,10 @@ Most of the framework knowledge lives under `knowledge/`:
   params reduce a projection's ndf; rabbit does not subtract them), sources: `knowledge/20_frameworks/saturated_gof_tests.md`
 - Toy-calibrated saturated GoF tests with a ParamModel + wall (recipe; Wilks holds at the walled
   minimum): `knowledge/20_frameworks/saturated_test_toys.md`
-- Several 100-500 GB cache loads on the shared node (`mem_gate.sh`, pause-don't-kill, the
+- Several 100-500 GB cache loads on the shared node (`mem_gate.sh`, pause-don't-kill, fit speed vs threads/neighbours (keep threads=128), the
   3-copy stock loader and the uncommitted raw-rules fast path): `knowledge/10_environment/big_memory_jobs.md`
 - SCETlib-AD + xFitter, fitting PDFs and alpha_s together (feasibility handoff): `knowledge/20_frameworks/scetlib_ad_xfitter_pdf_fit.md`
+- NP model DEFAULTS (tanh_2; CS from the λ4_ν = 0 lattice refit, TMD from MAP22; existing caches are FranksVals): `knowledge/30_physics_global/np_model_defaults.md`
 - NP parametrization constraints (CS and TMD tanh): `knowledge/30_physics_global/np_parametrization_constraints.md`
 - Constrained slope and multiplier at an active wall face, read from the walled covariance: `knowledge/20_frameworks/active_wall_face_sensitivity.md`
 - What rabbit's blinding hides (parameter values) and does NOT hide (every saved post-fit

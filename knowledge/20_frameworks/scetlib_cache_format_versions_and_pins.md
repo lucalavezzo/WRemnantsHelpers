@@ -21,6 +21,25 @@ without loading it:
 `format`, `n_eig`, `has_as`, `has_muf`, `anchor`, `names`, `bins` are all tiny
 members and can be read the same way — no need to touch the 35-100 GB `rules`.
 
+## SCETlib checkouts on this machine (cleaned up 2026-12-10)
+
+After all our MRs merged (2026-12-10) every other checkout, worktree and clone was deleted. What is left:
+
+| tree | commit | image | use |
+|---|---|---|---|
+| `/work/submit/lavezzo/alphaS/scetlib-cms` | `autodiff-sigmaul` (241f322 at clone) | **v69** | **the current build**: new caches, the condor wrapper, gamma_nu_points/lattice, development. clad in `.work/clad-install`, build in `build/`, and the shared beamfunc grids in `share/scetlib/beamfunc`. Writes rules **v25** at 241f322, **v26** from afaf4b08 on (rebuild the tree after pulling). |
+| `/work/submit/lavezzo/alphaS/scetlib-qed-port-condor/scetlib-cms` | 683c31a (`qed-isr-port-condor`) | v67 | legacy reader of the rules-**v23** QED caches (`qedport_prod_261107`, `qedport_bprime_261109`) |
+| `/work/submit/lavezzo/alphaS/scetlib-ad-2da973d/scetlib-cms` | ca15aec (branch `legacy-ca15aec`) | v67 | legacy reader of the rules-**v13** caches (`pdf62_y35_260921`), see the table below |
+| `/work/submit/lavezzo/alphaS/scetlib-ad-f1780aa/scetlib-cms` | f1780aa (branch `legacy-f1780aa`) | v67 | legacy reader, v13 (MSHT20 campaign) |
+| `/work/submit/lavezzo/alphaS/scetlib-ad-authval-260827/scetlib_snapshot` | b66f8de snapshot (no git) | v67 | legacy reader of `pdf62_corrgrid_260827` (v8 / v6) |
+| `/work/submit/lavezzo/alphaS/scetlib-cms-newnp-lambda4fix` | Andreas's newnp fork | — | classic (non-AD) SCETlib for theory-correction runs; not part of the AD line |
+
+**The current build cannot read any of the legacy caches** (rule version v25 vs v23/v13): use the matching legacy
+tree, never rebuild or check out inside one, and never load a v67 build in v69. The two `legacy-*` trees are
+standalone repos now (no longer worktrees of a main clone). Unmerged commits that existed only locally were saved
+as patches/bundles in `/work/submit/lavezzo/alphaS/scetlib-unmerged-patches/`; the only one with content not on
+sigmaul is the `kMaxParams` 64→80 / `kMaxEigVar` 48→56 raise for MSHT20aN3LO (52 pairs), `n4ll-eig52/0004-*.patch`.
+
 ## The pairing table (as of 2026-09-21, updated 2026-09-28)
 
 > **Do not fit on the unpatched `pdf62_y35_260921/merged_full`.** Its qT [0, 0.5] FO
@@ -30,11 +49,11 @@ members and can be read the same way — no need to touch the 35-100 GB `rules`.
 
 | cache | rules / fo | build that may read it |
 |---|---|---|
-| `pdf62_corrgrid_260914/merged_full_v10patch` | v10 / v8 | `/work/.../scetlib-ad-260914/scetlib-cms` @ `7a12ca9`, tag `cache-260914-pin` |
+| `pdf62_corrgrid_260914/merged_full_v10patch` (**retired 2026-10-15**: the pin clone was deleted; rebuild from scetlib-cms branch `fix-bin-rule-opts-serialisation` @ `7a12ca9`, still on GitLab, if ever needed) | v10 / v8 | was `/work/.../scetlib-ad-260914/scetlib-cms` @ `7a12ca9`, tag `cache-260914-pin` |
 | `pdf62_corrgrid_260827/merged_full` (md5-identical scratch mirror, faster to read: `/scratch/submit/cms/alphaS/scetlib_ad_caches/pdf62_corrgrid_260827/merged_full/`, 2026-09-24) | v8 / v6 | `/work/.../scetlib-ad-authval-260827/scetlib_snapshot` (b66f8de) |
 | `pdf62_y35_260921/merged_full` (**built 2026-09-23**, 50.3 GB, 1050 bins; **DEFECTIVE in qT [0, 0.5], superseded by the next row**) | **v13 / v14** (`SCTRULEV`+u32 / `SCETFOGE`), `format` 3 | `/work/.../scetlib-ad-2da973d/scetlib-cms` @ **`ca15aec`** (`fix-minnorm-svd-fallback`, = 2da973d + MR !13) |
-| `pdf62_y35_260921/merged_full_bin0xzero` (**quick-patched copy, 2026-09-24 — use THIS one**; md5-identical /scratch mirror with extracted `cache.rules.bin`) | v13 / v14 | same as `merged_full`; also the in-tree `WRemnants/scetlib-cms` @ `2dd978a` |
-| future rebuilds | v13 / v14 | `WRemnants/scetlib-cms` @ `autodiff-sigmaul` (>= 2da973d) |
+| `pdf62_y35_260921/merged_full_bin0xzero` (**quick-patched copy, 2026-09-24 — use THIS one**; md5-identical /scratch mirror with extracted `cache.rules.bin`) | v13 / v14 | same as `merged_full`; also the f1780aa build (was the in-tree `WRemnants/scetlib-cms`, now `/work/submit/lavezzo/alphaS/scetlib-ad-f1780aa/scetlib-cms`), @ `f1780aa` since 2026-10-15 (bitwise-identical value, Jacobian, Hessian and HVP to `2dd978a` on the y25 subset; `studies/scetlib-ad-param-model/261015-intree-scetlib-update`) |
+| future rebuilds | current: rules **v26** since afaf4b08 (scetlib-cms !48, softplus, merged 2026-12-15; v13-v25 still load, v25 converts on read; a v26 file does NOT load in any build before afaf4b08); v25 on 241f322 before that | `/work/submit/lavezzo/alphaS/scetlib-cms` @ `autodiff-sigmaul` (the old `WRemnants/scetlib-cms` clone was deleted 2026-12-10) |
 
 Floors move, so old caches stop loading: `kRuleVersionMin` went 9 -> 10 -> **13**
 and `kFoVersionMin` 8 -> **14** (both read off `DrellYanAD.cpp` at 2da973d, not
@@ -107,7 +126,7 @@ Neither `WRemnants/setup.sh` nor `WRemnantsHelpers/setup.sh` mentions scetlib.
 The active build is whatever tree's `setup.sh` you source, and it honours a
 pre-set `SCETLIB_BUILD` (`${SCETLIB_BUILD:-$SCETLIB_SRC/build}`):
 
-    S=/work/submit/lavezzo/alphaS/scetlib-ad-260914/scetlib-cms
+    S=/work/submit/lavezzo/alphaS/scetlib-ad-2da973d/scetlib-cms   # e.g. a legacy reader
     export SCETLIB_BUILD=$S/build
     source $S/setup.sh
 

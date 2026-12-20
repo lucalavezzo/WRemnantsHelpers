@@ -1,7 +1,7 @@
 # NP-model parameter constraints (CS kernel and TMD b.c.)
 
 Source: AN-25-085 `theory.tex` Eqs. \ref{eq:npgamma}, \ref{eq:npf} (lines 233–234), with our locally-added $\lambda_6,\Lambda_6$ extensions.
-Last updated: 2026-10-20 (§22: the nominal fits with the conditions as HARD constraints — faces, lattice effect, gen vs reco)
+Last updated: 2026-12-20 (§21: the softplus union row can be a C² wall, local code, no gain shown); 2026-10-20 (§22: the nominal fits with the conditions as HARD constraints — faces, lattice effect, gen vs reco)
 Status: the algebra below is implemented as `NPDampingWall` in WRemnants
 `wremnants/postprocessing/scetlib_ad/np_damping_wall.py` (§21; its module docstring is the reference for the
 conditions and options). §8 describes an earlier, superseded module.
@@ -1280,22 +1280,20 @@ at b_max on the cubic in GeV⁶).
 | 3λ_∞²λ₄ + L₂³ ≥ 0 [GeV⁶] | (2/3)b⁴ = 1.68e4 | 5.95e-8 | 5e-4 in ln F at b_max |
 | λ₄^ν ≥ 0 [GeV⁴] | b⁴ = 2.52e4 | 3.97e-8 | \|Δγ_ν\| ≤ 5e-4 at b_max |
 
-**Options on the `-r ... NPDampingMapping` line:**
+**Options (as merged to main in #756, 2026-12-09).** The penalty is **C² only**: `smooth=`, `delta=` and `bmax=` were
+removed, δ̃ and b_max are the module constants `NP_WALL_C2_DELTA` / `NP_WALL_BMAX`. The `tanh_6` interior
+discriminants have no constant scale and keep relu² (one INFO line at arm time names them), except when a held λ
+reduces one to a single-λ row (`x ≥ −√P`), which then gets the C² ramp. A tanh_2/tanh_2 fit is pure C². The
+remaining options on the `-r ... NPDampingMapping` line are `smallb=`, `ymax=`, `margin=`.
 
-- `smooth` omitted (default): C² on every condition with a constant scale. The `tanh_6` interior discriminants have
-  none, so they **keep relu²** (one INFO line at arm time names them) and can still crawl. A tanh_2/tanh_2 fit is
-  pure C².
-- `smooth=c2` (explicit): C² everywhere; **refuses** a no-scale condition (NotImplementedError) rather than
-  silently mixing.
-- `smooth=relu2`: the pre-2026-10-08 wall, bitwise. `delta=`/`bmax=` are refused with it.
+**Old commands.** A fit from before 2026-10-08 ran relu²; rerun on main it runs C². Main can no longer reproduce the
+relu² wall: replay those fits from a pre-#756-merge checkout (e.g. `wtree archive/wt-WRemnants-qed-kappa-parammodel-main-261209` @ affbae0c,
+with `smooth=relu2`). The two minima differ by ~1e-5 in loss (below), so a ΔNLL between a relu² fit and a C² fit
+carries that offset.
 
-**Old commands now get C².** A fit command from before 2026-10-08 with no `smooth=` ran relu²; rerun as is, it now
-runs C². Add `smooth=relu2` to reproduce it exactly. The two minima differ by ~1e-5 in loss (below), so a ΔNLL
-between a fit from before and one from after carries that offset.
-
-Commits: 2f1c3df4 (opt-in ramp), 692f9483 (default), both pushed. Test: `scripts/tests/test_np_damping_wall_c2.py`
-(78 checks: continuity at 0 and d, gradient and HVP against finite differences, `smooth=relu2` bitwise equal to the
-old sum).
+Commits: 2f1c3df4 (opt-in ramp), 692f9483 (default), on the old branch; on main via #756 (merge 6861c41b). Test:
+`scripts/tests/test_np_damping_wall_c2.py` (108 checks at merge: ramp continuity and TF derivatives at the joins,
+gradient/HVP vs finite differences, the λ read from the model, rows through rabbit's constraint adapter).
 
 ### The cost: a little more overshoot
 
@@ -1326,6 +1324,18 @@ Express each condition in the NP exponent at b_max, c̃ = s·c, and gate on max 
 - **Do not make it exact by normalising with one common τ.** That multiplies every wall eigenvalue by s² (up to
   6e8). The L₂(|Y| = 2.5) wall already adds an eigenvalue of 1.78e8 in θ (its gradient carries Y² = 6.25), against
   a data-only Hessian spanning [0.459, 4.31e4]: the walled κ is 3.9e8.
+
+### The `tanh_2_softplus` union row can be C² too (2026-12-19; code LOCAL, not merged)
+
+`NPDampingWall` refuses the softplus model (WRemnants #807, Arne's), because its union row "b ≥ 0 OR λ4 ≥ 0",
+g = b′ + q′ + √(b′² + q′²), has a corner and is built without `scale=`, so it would get relu². With a scale (λ4-side
+b_max⁴ = 2.52e4, d ≈ 4e-8) the C² ramp makes P(−g) homogeneous of degree 3 near the corner, hence C² there too
+(only the third derivative jumps); the penalty is exactly 0 on the whole union, so the region is not reshaped.
+This is general (any degree-1-homogeneous union row). Code + corner test: `bench-wrem-c2` 480b7c75 /
+`bench-wrem-gn-c2` 4c4c7ba5, diff `studies/ad-stack-benchmark/261219-c2-walls/c2_union_scale.diff`
+(`scripts/tests/test_np_softplus_wall_c2.py`). **No evidence it helps:** on the HQ s24 card, cold walled
+trust-krylov failed (+220 / +254 above the trust-constr minimum, `../20_frameworks/rabbit_minimizer_tolerances.md` "Cold AD fits with
+hard constraints"). Lifting the refusal needs Luca + Arne. Derivation: `261219-constraint-options` Result §1.
 
 ## 22. The conditions as HARD constraints: where the CT18Z nominal fits sit (2026-10-20)
 

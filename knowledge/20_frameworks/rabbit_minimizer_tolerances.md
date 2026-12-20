@@ -12,7 +12,11 @@ starts: slack init, keep_feasible pinning, unsigned status 1, centred barrier; s
 Extended 2026-10-20 at the close of `studies/ct18z-nominal-fits/` (trust-constr is now the cold default; the
 preconditioner under trust-constr, rabbit #194, warm legs only; the measured 3.1×/4.75× split; v·s frozen-tail test;
 the release leg; gtol 1e-5 on warm legs; the stale "no xtol/barrier_tol flag" line corrected).
-Last updated: 2026-10-20.
+Extended 2026-12-19/20 from `studies/ad-stack-benchmark/` (cold AD fits with hard constraints: GN never converges
+alone; the GN → warm preconditioned exact recipe, 5×; the slow tail is a TMD valley, not mainly the barrier — this
+replaced a same-day "barrier plateau" version; failed trust-krylov variants; per-call cost model). Single setup:
+read its "measured on" line.
+Last updated: 2026-12-20.
 
 ## The fact
 
@@ -219,6 +223,113 @@ CT18Z nominal fits and lands on the old trust-krylov + wall minima up to the pri
 `studies/ct18z-nominal-fits/`, `nominal_workflow.md` §"SCETlib-AD fits". The mu0 = 0.1 bias above
 is still real, but the barrier ladder finishes it.)*
 
+### Cold AD fits with hard constraints: where the time goes, and the GN → preconditioned-exact recipe (2026-12-19/20)
+
+*Supersedes this note's first 2026-12-19 version ("the barrier plateau, and Gauss-Newton never leaving it"), which
+put the plateau on the barrier. The later tests below show the barrier is a minor part.*
+
+**Measured on ONE setup** (`studies/ad-stack-benchmark`; SUMMARY.pdf once written; per-task Results):
+Arne's Stage 24 massive bT_qT heavy-quark cache `hq_btqt_s24_261215` (65 SCETlib AD parameters, kMaxParams patch),
+`tanh_2_softplus` NP with hard `NPDomainConstraints` + `LatticeCSTerm` (`fitterAD.sh --constraints --lattice`,
+`lambda4_nu` frozen), CT18Z, the real-data blinded reco Z ptll×yll card `261217_Z_2D_card_hqs24` (780 bins, 3733
+parameters), SCETlib build MPH (sigmaul + !49 + !46 + !50) + !43, `threads=128`, minimisation only, every row run
+alone on 128 pinned cores (the study's HARD RULE). The minimum is **interior** (no face active; slacks λ2_ν 5.75σ,
+TMD large-b cubic 0.17σ). Read below which parts are mechanism (should carry over) and which are this model's numbers.
+
+**The recipe and its cost** (`261219-recipe-retime` Result, `timing_table.md`; E0/E1 from `261218-timed-fits`):
+
+| recipe | legs (iterations) | minimisation wall | CPU-s | vs E1 |
+|---|---|---:|---:|---:|
+| E0: exact trust-constr cold, baseline build F | 112 | 49932 s (13.9 h) | 6.355M | 3.6× slower |
+| E1: exact trust-constr cold, MPH + !43 | 151 | 13875 s | 1.757M | 1 |
+| X40: exact cold 40 it → warm exact + precond | 40 + 51 | 4932 s | 0.624M | 2.8× faster |
+| R100: GN 100 → warm exact + precond | 100 + 49 | 3450 s | 0.431M | 4.1× |
+| **R150: GN 150 → warm exact + precond** | 150 + 28 | **2724 s** | **0.340M** | **5.2×** |
+| R200: GN 200 → warm exact + precond | 200 + 28 | 2926 s | 0.366M | 4.8× |
+
+All land on E1's point: |Δloss| ≤ 1e-10, every parameter within 7.6e-6σ, α_s within 7e-7σ, same constraint
+values; E0 = E1 to 8e-7σ. Each process also pays ~70 s of setup (a two-call recipe ~140 s more than one call); the
+precond leg's CPU-s include its reference Hessian (~400 s / 50k CPU-s). Rabbit: `bench-rabbit-gn` tree (rabbit main +
+#244/#251/#250 for `--minimizerParamModelCurvature approximate`), WRemnants #806.
+
+- **GN leg:** `--minimizerParamModelCurvature approximate --minimizerMaxiter N`, cold. **Warm exact leg:** the GN
+  endpoint's full vector, trust-constr, `--precondition --preconditionParams '.*' --preconditionBlocks none
+  --preconditionTransform spectral`, gtol 1e-6, rabbit warm start (barrier from the start's central path).
+- **What each part buys** (general mechanism, this model's factors): the preconditioner alone (E1 → X40) 2.8×; GN on
+  top (X40 → R150) 1.8×. A GN iteration runs no SCETlib HVP (~0.7k vs ~7.7k CPU-s per exact cold iteration here), and
+  GN hands over at a point where the whitening is better conditioned (κ 1.4e5 at R150 vs 7.6e6 at X40's hand-off; 28
+  vs 51 exact iterations although X40 starts lower in loss, +0.079 vs +0.160).
+- **The cap is model-specific.** Flat between 150 and 200 here; a cliff below ~150: R100 hands over at +0.37
+  (2.1σ in hq_mum_c, α_s −0.23σ) before GN has entered the TMD valley, its reference Hessian lacks the valley's soft
+  direction (λ_min 0.08 vs 0.009 at R200), and the exact leg crawls (49 it, +27 % total). On a different card, take
+  200 for margin or check that the GN loss curve has flattened before handing over. No intermediate GN endpoint is a
+  result (α_s up to 0.23σ off).
+- **Deterministic:** a capped GN leg reproduces the first N iterations of the uncapped one to 16 digits, and R200
+  reproduced `261219-gn-precond`'s A″ exactly.
+- **Now the workflow (2026-12-20, WRemnantsHelpers 6af19bc).** `fitterAD.sh --constraints` runs leg 1 (cold, no
+  post-fit; `--leg1-maxiter` 40 exact by default, 200 with `--gauss-newton`) then leg 2 (warm, full spectral
+  preconditioner) + post-fit; `--single-leg` restores the old single call. Validated on the HQ s24 card: default
+  1.62 h / 0.720M CPU-s, `--gauss-newton` 1.07 h / 0.469M vs 3.98 h / 1.81M one-leg (E1), same minimum and post-fit
+  (`studies/ad-stack-benchmark/261220-fitterad-two-leg`). Cap 200 chosen for margin (flat vs 150 on this card).
+
+**GN alone never converges with hard constraints** (`261218-timed-fits` G1-G3, `261219-gn-convergence` B1/B2):
+- All three cold GN fits hit maxiter 600 at +0.053-0.058 (1.1-1.2σ off in λ2/δλ2/λ4, α_s 0.012-0.014σ), barrier
+  stuck at 0.004, trust radius collapsed to ~1e-2. A smaller `--minimizerInitialBarrier` (1e-3, 1e-4) does not fix it:
+  same path, +0.022 / +0.019 at maxiter.
+- **How it looked:** status 0 at maxiter with a "(converged)" snapshot, then the post-fit died with
+  `face_held_covariance: no constraint is active and the loss Hessian is not positive definite on the floating
+  parameters: this is not a minimum.` No covariance, impacts or hists. The exact Hessian at the GN endpoint has 2
+  negative eigenvalues. (The queue logged rc=0: `perf stat -I` hides the child's exit code,
+  `../10_environment/runtime_bootstrap.md`.) Never post-fit a GN endpoint; end with an exact leg.
+- The fast GN of `studies/ad-fit-speed` (46 it, 324 s) used the soft wall + trust-krylov, a different problem.
+
+**The spectral preconditioner and an indefinite start** (general, rabbit code): `preconditioner.py::_factorise_spectral`
+whitens with the Cholesky of |H| = Q|Λ|Qᵀ (absolute eigenvalues; only those below eps·m·max|λ| are floored; no clip,
+shift or refusal). So a warm leg may start at a point with negative curvature: A′ started at G3's endpoint (2
+negative eigenvalues, κ 1.26e6) and converged in 34 it vs 84 unpreconditioned (5.4× less CPU,
+`261219-gn-precond`). **Cold preconditioning is still not recommended** (PCLAT, "trust-constr and the spectral
+preconditioner" below); X40 shows the transform pays once built after ~40 exact iterations, not at the anchor.
+
+**Why the last stretch is slow on THIS model — model-dependent and partly interpretive.** Measured: E1 spends ~65 %
+of its CPU (it 70-141; ~2 h at barrier μ = 8e-4, where the one-row barrier bias is only ~1e-5) on the last ~0.02 of
+loss, and the displaced directions are the TMD shape parameters λ2/δλ2/λ4. At the minimum corr(λ2, δλ2) = −0.997,
+λ2 = −0.257 so the softplus-smoothed L2(0) ≈ 5e-8 sits on its floor (TMD small-b turn-on off at Y = 0; the loss is
+exponentially flat and strongly non-quadratic in λ2 there), and λ4 = 0.0045 GeV⁴ is 0.17σ from the TMD large-b
+cubic face (which at L2(0) ≈ 0 is effectively λ4 ≥ 0) (`261219-constraint-options` §0). Interpretation: a curved,
+near-degenerate valley (κ ~1e6) that a spherical trust region in raw parameters crawls along, made worse by
+interior-point slack scaling near the 0.17σ row (hypothesis, not isolated), and in which GN's curvature is wrong (it
+drops Σ_k ∂L/∂y_k ∂²y_k; exact Hessian indefinite at GN's end). Whitening with |H| makes the valley round, which is
+why the preconditioned leg finishes in ~25-30 iterations. **The Hessian eigen-spectrum along the valley was NOT
+analysed**, so "valley, not barrier" rests on the barrier-stage timings, B1 ≈ B2, and the unconstrained runs below.
+A minimum on a face, a non-softplus NP form, or a card with a better-determined TMD sector may behave differently;
+an untested idea is a linear reparametrisation decorrelating λ2 and δλ2 (study Open questions).
+
+**Other minimisers on the same setup — all failed cold** (`261219-gn-convergence` C, `261219-c2-walls` D):
+- Unconstrained trust-krylov (fitterAD's cold-preconditioned non-constraints call): exact drifts into the softplus
+  floor (physical λ2 = −1.27) and stalls +2.14 (stopped at 213 it); GN runs off to +262 (hq_mum_b 38σ). Unconstrained
+  is not even a usable reference; the constraints are not what makes this likelihood hard.
+- C² walls on all three rows + trust-krylov (needs the union-row scale, `np_parametrization_constraints.md` §21):
+  exact crawls along the union row's λ4 face on the δλ2 < 0 side, +220 at 171 it (α_s −9.2σ); GN stalls at +254 with
+  the wall inactive. The ramp width d = 4e-8 is ≪ the trust-region steps, so a face still looks like a 1.8e7
+  curvature jump (the relu² crawl below); the unwalled exact path crosses the λ4 < 0, δλ2 < 0 quadrant, which the
+  wall forbids. Untested: walled trust-krylov as a WARM leg from inside the region, a wider ramp.
+
+**Predicting a fit's CPU from per-call costs** (general method; `261218-timed-fits` §1, `261219-saturated-subfit`):
+per-call CPU-s (one loss+grad "LG", one SCETlib HVP, from `261217-percall-timings`) × the call counts in the fit log
+predict a main-fit minimisation to ≤ 5 % (E0: 1902 HVP × 3.2k + 129 LG × 1.6k ≈ 6.3M vs 6.36M; E1 +5 %), so the HVP
+count (~2000 per cold exact fit here) sets the cost. It **under-predicts** the projected-saturated sub-fit by 10 %
+(stack) to 29 % (F): even its dense Hessians cost 3.8-4.1k CPU-s per HVP vs 3.2k micro-benchmarked, likely rabbit
+overhead of the larger Composite model (3771 parameters); not chased. Count EXECUTED HVPs (memo misses), not
+requested ones: with !43 the memo serves 14-27 % of the requests. On a shared node CPU-s itself drifts up to 16 % for
+identical work; retired instructions (`perf stat -e instructions:u`) are exact.
+
+Which SCETlib MRs bought what (per-call, memory, post-fit Hessians) is benchmark-specific and stays in the study:
+`studies/ad-stack-benchmark/MR_EVIDENCE.md`.
+
+Evidence: task logbooks `261218-timed-fits`, `261219-gn-convergence`, `261219-gn-precond`, `261219-recipe-retime`
+(`timing_table.md`, `logs/analyze_*.json`), `261219-constraint-options`, `261219-c2-walls`, `261219-loss-trajectories`,
+`261219-saturated-subfit`; fit logs `/ceph/.../261218_timed_fits/<V>/fit_<V>_*.log`.
+
 ## trust-constr warm starts: what walks away, what freezes, the fix (2026-10-16)
 
 Source: `studies/ct18z-nominal-fits/261015-trustconstr-warmstart/`, a toy with 40 parameters, kappa 1e3 and 8 rows,
@@ -286,7 +397,14 @@ the warm start was wrong and was retracted in the study logbook.)
 (status 2) exits remain, and its optimality floor is ~1e-6–1e-5 (loss noise): at gtol 1e-8 it spends 30–40 % of its
 time in an xtol tail at a frozen point. For warm refits/sub-fits use `--minimizerGtol 1e-5`; on the P1 ptll sub-fits
 the loss at optimality 1.4e-5 was within 3e-8–1e-7 of its final value (`261017-ptll-gof-forensics`, Log
-2026-10-19). Keep 1e-8 for COLD main fits, which do reach it (LAT 3.2e-9, NOLAT 3.8e-9).
+2026-10-19). COLD main fits reach 1e-8 (LAT 3.2e-9, NOLAT 3.8e-9), but since 2026-11-16 they stop at
+**gtol 1e-6** (`fitterAD.sh`): replaying the logged trust-constr state of the four cold CT18Z fits, 1e-6 leaves
+≤ 2.7e-6 of loss, so no parameter can still move > 0.003 σ (bound |δ|/σ ≤ √(2ΔL), not measured), and saves 13–34 %
+of the minimisation. **Not 1e-5 on cold fits:** NOLAT would stop at barrier 3.2e-5, leaving its weakest active face
+(TMD cubic) at 0.78× rabbit's `active_tol` (1e-5), i.e. no longer face-held, which flips σ(α_s) from face-held to
+free; 1e-4 releases a face on 3 of 4 fits. Raising `active_tol` would make 1e-5 safe. Untested on a cold N4LL-cache
+fit. Loosening xtol / barrier_tol buys nothing on cold fits (gtol fires first). Periodic snapshots overwrite one
+file, so a trajectory study needs a poller that copies each snapshot (`studies/n4ll-nnlo-fit/261115-tolerance/`).
 
 ## trust-constr and the spectral preconditioner (rabbit #194, 2026-10-19)
 
@@ -305,6 +423,9 @@ Source: `studies/ct18z-nominal-fits/261015-trustconstr-precondition/` (rabbit `t
   far from the minimum: unit y-steps are ~1σ in soft directions, scipy grows the radius to hundreds, physical steps of
   hundreds of σ get rejected. On the toy cold starts were slower even with T built AT the minimum. Precondition warm
   legs only (saturated sub-fit, warm refits); the `--precondition` help says so.
+- **A warm leg includes the second leg of a cold fit** (2026-12-19, `ad-stack-benchmark`): after a GN leg or ~40 cold
+  exact iterations, a preconditioned exact leg is 2.8-5× cheaper overall, and |Λ| makes an indefinite start fine.
+  See "Cold AD fits with hard constraints" above.
 
 ## `--earlyStopping` is NOT a safe substitute with trust-constr
 
@@ -562,3 +683,6 @@ would test) is not logged either.
   Bulk outputs: `/ceph/submit/data/group/cms/store/user/lavezzo/alphaS/{261006_constrained_fit_diagnosis,261008_c2_wall_test,261008_saturated_subfit_diag}/`.
 - `saturated_test_toys.md` — the toy recipe, which carries the preconditioning flags.
 - `profile_likelihood_pitfalls.md` — how to read σ(POI) once the fit has converged.
+- `studies/ad-stack-benchmark/` (tasks `261218-timed-fits`, `261219-gn-convergence`, `261219-gn-precond`,
+  `261219-recipe-retime`, `261219-c2-walls`, `261219-constraint-options`, `261219-saturated-subfit`) — the
+  2026-12-19/20 additions; MR-by-MR costs in its `MR_EVIDENCE.md`.

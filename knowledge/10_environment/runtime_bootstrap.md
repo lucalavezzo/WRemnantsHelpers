@@ -90,7 +90,62 @@ bin/run --help
 - If `set -u` is required, bracket setup sourcing with `set +u; source ...; set -u`.
 - Frequent failure mode: helper scripts that start with `set -euo pipefail` can exit during `source setup.sh` before any useful output; prefer `set -e` (or disable nounset around sourcing) for environment bootstrap wrappers.
 
+## SCETlib/clad image: v69 for current SCETlib, v67 only for the old ports (updated 2026-12-08)
+
+**Current rule (2026-12-08).** `autodiff-sigmaul` since 6d91e12 (2026-11-16, MR !32) pins clad to bendavid/clad
+`scetlib-fixes-v2.5` 405bfe86 (clad v2.5 + the AD-kernel fixes), which accepts LLVM 14-23, and its CI runs in
+`wmassdevrolling:v69` (`IMAGE_TAG: "v69"` in `.gitlab-ci.yml`). So:
+- **Any SCETlib on or rebased onto post-!32 `autodiff-sigmaul`** (every open MR since the 2026-12-08 rebase:
+  !17/!18/!19/!25/!29): build in **v69**, with `bootstrap.sh -c -p .work` (which builds the pinned clad), and pass
+  the v69 image explicitly as `--image` to the condor cache builder (`latest` is a moving tag;
+  `studies/scetlib-mr-rebase/261208-rebase-condor`).
+- **The old ports** (683c31a-era `qed-isr-port-condor`, the pre-rebase branches tagged
+  `archive/pre-rebase-261208/*`, and every 2026 production cache built from them) still need **v67**: their clad
+  pins refuse LLVM 23. A compiled extension belongs to one image: never load a v67 build in v69 or vice versa.
+
+### v69: any `--lattice` fit segfaults unless XRootD is loaded before TensorFlow (2026-12-16)
+
+In `wmassdevrolling:v69`, `LatticeCSTerm`'s default data path lazily imports
+`wremnants.production.datasets.dataset_tools`, which does `import XRootD.client` **after** rabbit has loaded TF.
+XRootD's extension then crashes in `XrdTlsContext` static init (`CRYPTO_get_ex_new_index` resolves into TF's
+BoringSSL in `libtensorflow_framework.so.2`). **How it looked:** the model builds completely ("fitting 57 of 65 …"),
+then a segfault at lattice-term construction. Reproduced with `import tensorflow; from wremnants.production.datasets.dataset_tools import getDataPath` → rc 129.
+Workaround, no code change: put a directory holding a `sitecustomize.py` that does `import XRootD.client` on
+`PYTHONPATH` (`studies/ad-stack-benchmark/261216-chain-prep/scripts/xrootd_first/`, switched on in that task's
+`scripts/env.sh`), or pass the term an explicit `data=<npz>` on the `-r` line (`fitterAD.sh` has no way to).
+Evidence: `261216-chain-prep/LOGBOOK.md` Log 12:37 and Finding 2, `logs/model_test_HQtest.log` (crash) vs `_v2.log`.
+
+The history below is why the v67 pin existed.
+
+### 2026-11-12: SCETlib/clad builds needed image v67, not `latest`
+
+`wmassdevrolling:latest` is a moving tag. On cvmfs
+(`/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/bendavid/cmswmassdocker/`):
+
+- `wmassdevrolling:v67` → `.flat/b4/b4198c00f8…`, LLVM **22.1.6** (its `LLVMConfigVersion.cmake`). This is the
+  image every production SCETlib-AD build, cache and theory correction of 2026 was compiled/run in
+  (e.g. `qedport_prod_261107`, `qedport_bprime_261109`; `studies/qed-bprime-central/261109-bprime-cache-build`).
+- `wmassdevrolling:v69` = `latest` since **2026-11-08** → `.flat/4d/4d33086f…`, LLVM **23.1.4**.
+
+clad must match the LLVM: both bendavid/clad branches SCETlib pins (master 49dc18e, scetlib-fixes d93318b) support
+LLVM ≤ 22.2.x and refuse 23; only vgvassilev/clad master supports ≤ 23.2.x. **How it looked:** the scetlib-cms CI
+went red right after an unrelated README push (2026-11-12) — the image had moved under it, not the code. Fix
+applied: CI pinned to `wmassdevrolling:v67` on `ci-port` 05e6e54 (!26), cherry-picked to `l1-physics-fixes`
+ebf6ed9 (!28), `qed-isr-port` bd3a686 (!29), `qed-isr-port-condor` 02e9f36; all green. Reported upstream by Luca
+2026-11-12. (`studies/qed-bprime-central/LOGBOOK.md`, Log 2026-11-12.)
+
+Rules at the time (superseded for post-!32 code, see above):
+- **Build SCETlib locally in v67**, and pass the v67 `.flat/b4/b4198c00…` path as `--image` to the condor cache
+  builder for any build made with the 683c31a-era port (the compiled extension belongs to one image;
+  `../20_frameworks/scetlib_ad_cache_condor_build.md`).
+- WRemnants histmaker/rabbit work does not touch clad and runs fine in `latest`/v69 (the B′ histmaker and the
+  WRemnants CI lint for PR #770 used v69).
+- Unpin (and rebuild) only once bendavid/clad supports LLVM 23; check the cvmfs `ls -l` above before trusting a tag.
+
 ## Last Updated
+- 2026-12-19 (v69 `--lattice` XRootD-before-TF segfault; perf-stat rc trap; edit-while-running second case; from `studies/ad-stack-benchmark`)
+- 2026-12-08 (v69 for post-!32 autodiff-sigmaul; v67 only for the old ports)
+- 2026-11-12 (SCETlib/clad image pin v67 vs v69)
 - 2026-07-29 (LaTeX in the container / cvmfs texlive)
 - 2026-03-04
 
@@ -177,7 +232,17 @@ So: copy the script to a new name and launch that, or wait. And when a
 long-running stage reports a syntax error in its own driver, check whether the
 driver was edited during the run before believing the stage failed.
 
+Seen again 2026-12-16: the OpenBLAS cap was added to a cache-build script while 11 builds ran it; a build that had
+finished its npz died in its final `mv` with `syntax error: unexpected end of file`
+(`studies/ad-stack-benchmark/LOGBOOK.md` Log 2026-12-16 morning). Restarts now launch a frozen, dated copy.
+
 Related: the `run_stage.sh` pattern in these study dirs pipes through `grep`
 and then reports `rc=$?`, which is **grep's** status, not the command's — so
 `STAGE DONE rc=0` says nothing about whether the stage worked. Check
 `Exit status:` from `/usr/bin/time -v` in the log instead.
+
+Same trap, other wrappers (2026-12-18/19): **`perf stat -I` returns 0 whatever its child returns** (three crashed
+GN fits were queued as rc=0; `/usr/bin/time` said `Exit status: 1`), and rabbit writes `fitresults*.hdf5` with only
+`meta` at START, so "result file present" means nothing (`studies/ad-stack-benchmark/261218-timed-fits/LOGBOOK.md`
+Log 12-19). A backgrounded build's rc is no better: count success by the output file
+(`../20_frameworks/scetlib_ad_cache_build_parallelism.md`, OpenBLAS section).
