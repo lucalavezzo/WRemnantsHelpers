@@ -83,7 +83,8 @@ and a recommendation of which components to merge.
   Open: one extra dense Hessian in the post-fit with the preconditioner (~400 s; probably a !43 memo miss); the
   "leg 1 converged" branch is untested in a real fit; `--gauss-newton` needs the GN rabbit (#244/#251/#250).
 - Handoffs (Luca: close here): WRemnants #808 → session alphas-34; the new SCETlib MR kMaxParams 64 → 65 → session
-  alphas-a2 (messages sent with full context; their acceptance not yet confirmed).
+  alphas-a2 (messages sent with full context). alphas-a2 ACCEPTED (owner of !50): branch `ad-capacity-65` on plain
+  afaf4b08, building in v69; it pushes + opens the draft MR on Luca's direct go. #808 acceptance by alphas-34 pending.
 - MR_EVIDENCE.md corrected (E0 13.87 h / 112 it; E1 67 GB; !47 section = final GN result); the five peer sessions
   told.
 - Pushed to WRemnantsHelpers: the study (text files only; npz/hdf5 on ceph, images not tracked), fitterAD.sh, and
