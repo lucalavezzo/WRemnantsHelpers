@@ -21,14 +21,13 @@ and a recommendation of which components to merge.
 
 ## START HERE (status as of 2026-12-20)
 
-- **State (12-20):** all benchmark runs DONE (L1-L8g, L8b). Headline: one full cold fit 15.4 h / 7.06M CPU-s /
-  197 GB (E0) → 4.0 h / 1.81M / 67 GB (E1, the stack) → ~55 min (the R150 recipe: GN 150 → preconditioned exact,
-  HARD-RULE timed minimisation 2724 s / 0.340M + E1's post-fit), all at the same minimum (≤ 1e-5σ). Saturated step
-  5.0× (S0 9.35 h → S1 1.88 h), same result.
-- **Next action:** SUMMARY.tex via study-summarizer; then the knowledge write-up (held by Luca until the study is
-  done); then Luca's decisions: cap 150 vs 200, the `fitterAD.sh --gauss-newton` two-leg change, the C² wall code
-  (local), robustness from several starts.
-- **Blocking on:** Luca (go for the summary).
+- **State (12-20, closing):** all benchmark work DONE; SUMMARY.pdf written; knowledge updated; `fitterAD.sh`
+  two-leg recipe committed and validated; everything pushed to WRemnantsHelpers. Handed off: WRemnants #808 →
+  alphas-34; the SCETlib kMaxParams 65 MR → alphas-a2.
+- **Next action:** none in this study. Open items for whoever picks it up: robustness of the recipe from several cold
+  starts; the extra post-fit Hessian under the preconditioner; HQ AD θ = factor √2 (ask Arne); L2(0) ≈ 0 physics;
+  the eigen-spectrum check of the valley; the local C² wall code (no PR, no evidence it helps).
+- **Blocking on:** nothing.
 - **Running:** nothing.
 - **Summary:** [SUMMARY.pdf](SUMMARY.pdf), covers through 2026-12-20 (first version)
 
@@ -65,13 +64,30 @@ and a recommendation of which components to merge.
 | L8f | A′: GN cold → warm exact trust-constr with full spectral preconditioning (+ A″: GN capped at 200 it → same) | fits | worker `261219-gn-precond` | L8c | ✅ DONE 12-19: A″ (GN 200 → precond exact) converges, 0.358M CPU-s vs E1 1.757M (−80 %); re-time under HARD RULE pending |
 | L8g ✅ | HARD-RULE re-time of the recipe on MPH: GN cap 100/150/200 → precond exact, + X40 (exact cold ~40 it → precond exact, no GN) to separate GN from the preconditioner | fits | worker `261219-recipe-retime` | L8f | DONE 12-19: R150 best, 2724 s / 0.340M (5.2× vs E1, ~18× vs E0) |
 | L8b | Projected ptll saturated sub-fit (fitterAD saturated step, preconditioned, warm): S0 = F from E0, S1 = MPH+!43 from E1; HARD RULE, after L8g | fits | worker `261219-saturated-subfit` | L8, L8g | ✅ DONE 12-20: 5.0× (0.853M vs 4.29M CPU-s), same result |
-| L10 | `fitterAD.sh` two-leg recipe (default exact → precond exact; `--gauss-newton` GN 200 → precond exact; `--single-leg`), validated on MPH | code | worker `261220-fitterad-two-leg` | L8g | dispatched 12-20 |
-| L11 | SUMMARY.tex + knowledge write-up | write-up | study-summarizer / knowledge-curator | all | dispatched 12-20 |
+| L10 | `fitterAD.sh` two-leg recipe (default exact → precond exact; `--gauss-newton` GN 200 → precond exact; `--single-leg`), validated on MPH | code | worker `261220-fitterad-two-leg` | L8g | ✅ DONE 12-20 (6af19bc): default 2.5×, `--gauss-newton` 3.9× vs E1, same result |
+| L11 | SUMMARY.tex + knowledge write-up | write-up | study-summarizer / knowledge-curator | all | ✅ DONE 12-20 (SUMMARY.pdf; knowledge notes) |
 | L9 ✅ | MR for the other session's HVP changes #2/#3 | code MR | Luca's other session | — | opened: scetlib-cms !50 (`hvp-fo-memo`, draft, fa8e5d41) directly on afaf4b08, NOT on !46; merges cleanly with sigmaul, !46 and the baseline tree |
 
 ---
 
 ## Log
+
+### 2026-12-20 (late) — fitterAD two-leg recipe DONE; handoffs; push
+- [261220-fitterad-two-leg](261220-fitterad-two-leg/LOGBOOK.md) DONE: `workflows/fitterAD.sh` (6af19bc) runs the
+  constrained main fit in two legs by default (exact cold `--leg1-maxiter` 40 → warm exact + full spectral
+  precond → post-fit); `--gauss-newton` = GN 200 → the same; `--single-leg` = old behaviour (dry-run identical in 7
+  flag combinations). Validated on the real card, alone on 0-127:
+  - default: 1.62 h / 0.720M CPU-s (2.5× vs E1);
+  - `--gauss-newton`: 1.07 h / 0.469M CPU-s (3.9× vs E1).
+  Both reach E1's minimum (≤ 7e-6σ) and reproduce its post-fit (σ ≤ 2.7e-5, impacts ≤ 5e-6; saturated 734.28 / 84.99 %).
+  Open: one extra dense Hessian in the post-fit with the preconditioner (~400 s; probably a !43 memo miss); the
+  "leg 1 converged" branch is untested in a real fit; `--gauss-newton` needs the GN rabbit (#244/#251/#250).
+- Handoffs (Luca: close here): WRemnants #808 → session alphas-34; the new SCETlib MR kMaxParams 64 → 65 → session
+  alphas-a2 (messages sent with full context; their acceptance not yet confirmed).
+- MR_EVIDENCE.md corrected (E0 13.87 h / 112 it; E1 67 GB; !47 section = final GN result); the five peer sessions
+  told.
+- Pushed to WRemnantsHelpers: the study (text files only; npz/hdf5 on ceph, images not tracked), fitterAD.sh, and
+  the knowledge notes this study edited.
 
 ### 2026-12-20 — projected ptll saturated sub-fit (L8b) DONE
 - [261219-saturated-subfit](261219-saturated-subfit/LOGBOOK.md): fitterAD's saturated step (preconditioned, warm),
