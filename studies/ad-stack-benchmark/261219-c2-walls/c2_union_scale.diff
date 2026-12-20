@@ -1,0 +1,56 @@
+commit 4c4c7ba5f59d906363e55d0ac881746f299a41c7
+Author: Luca Lavezzo <llavez99@gmail.com>
+Date:   Sat Dec 19 10:32:25 2026 -0500
+
+    np_damping_wall: C^2 ramp on the softplus union row; allow NPDampingWall for tanh_2_softplus
+    
+    The all-Y union row g = b + q + hypot(b, q) is homogeneous of degree 1, so
+    with the C^2 ramp P(-g) is homogeneous of degree 3 at the corner and C^2
+    there. Give the row the scale of its lambda4 face (2*bmax^4*0.5 = 2.52e4,
+    d = 3.97e-8) and lift the NPDampingWall refusal for tanh_2_softplus (zero
+    margin still required). Tests: corner value/gradient/Hessian -> 0 as
+    r^3/r^2/r, Hessian continuous across both faces, TF Hessian == FD, relu^2
+    negative control, penalty exactly 0 inside.
+    
+    Local benchmark branch (ad-stack-benchmark/261219-c2-walls); not for push.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/wremnants/postprocessing/scetlib_ad/np_damping_wall.py b/wremnants/postprocessing/scetlib_ad/np_damping_wall.py
+index 170b445db..d3fa6f4e5 100644
+--- a/wremnants/postprocessing/scetlib_ad/np_damping_wall.py
++++ b/wremnants/postprocessing/scetlib_ad/np_damping_wall.py
+@@ -474,6 +474,13 @@ def damping_conditions(
+         # L2 is positive. For nonnegative slope its minimum is at Y=0;
+         # for negative slope it tends to zero as |Y| tends to infinity.
+         slope_scale = softplus_s * _softplus_q(softplus_s)
++        # The union row g = b + q + hypot(b, q) is homogeneous of degree 1, so
++        # with the C^2 ramp P(-g) is homogeneous of degree 3 at the corner
++        # b = q = 0 and C^2 there too. Its scale is that of the lambda4 face
++        # (b < 0, where g ~ q = lambda4 / SOFTPLUS_UNION_QUARTIC_SCALE and the
++        # large-|Y| exponent is 2*b_T^4*lambda4); the b face has no exponent
++        # per unit of b (its violation sits at |Y| -> infinity).
++        union_scale = 2.0 * b2 * b2 * SOFTPLUS_UNION_QUARTIC_SCALE
+         conds.append(
+             Condition(
+                 "3*lambda_inf^2*lambda4 + L2(0)^3 >= 0 (TMD large-b)",
+@@ -493,6 +500,7 @@ def damping_conditions(
+                     tf,
+                 ),
+                 0.0,
++                scale=union_scale,
+             )
+         )
+         return conds
+@@ -679,11 +687,6 @@ def _make_regularizer_class():
+             self.inputs = _card_forms_and_reach(
+                 self.indata, getattr(mapping, "ymax", None)
+             )
+-            if self.inputs["np_model"] == adp.SOFTPLUS_FORM and not _for_constraints:
+-                raise ValueError(
+-                    "NPDampingWall does not support tanh_2_softplus; "
+-                    "use NPDomainConstraints with trust-constr and margin=0"
+-                )
+             self.conditions = []
+             self._idx, self._held, self._slot, self._frozen = {}, {}, {}, set()
+             self._active, self._outer = [], []

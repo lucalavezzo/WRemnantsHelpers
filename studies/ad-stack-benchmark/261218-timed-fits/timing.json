@@ -1,0 +1,502 @@
+{
+ "G1": {
+  "phases": {
+   "setup": {
+    "wall_s": 193.4825518131256,
+    "cpu_s": 14969.077126767967,
+    "Gcyc": 43563.17956141129,
+    "Ginstr": 105697.2820875156,
+    "rss_max_GB": 188.93,
+    "counts": {
+     "lg_replay": 5,
+     "lg_hit": 85
+    }
+   },
+   "minimisation": {
+    "wall_s": 9341.900000095367,
+    "cpu_s": 1166673.9298656897,
+    "Gcyc": 3808702.985621582,
+    "Ginstr": 6672034.036833348,
+    "rss_max_GB": 192.21,
+    "counts": {
+     "lg_hit": 31323,
+     "lg_replay": 717
+    }
+   },
+   "post-fit Hessian": {
+    "wall_s": 1433.4000000953674,
+    "cpu_s": 182769.61624055862,
+    "Gcyc": 604238.2507006715,
+    "Ginstr": 1031212.623001638,
+    "rss_max_GB": 194.44,
+    "counts": {
+     "lg_hit": 7470,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   },
+   "total": {
+    "wall_s": 10992.904350757599,
+    "cpu_s": 1365914.0063199983,
+    "Gcyc": 4461412.262707509,
+    "Ginstr": 7816654.447330738,
+    "rss_max_GB": 194.44,
+    "counts": {
+     "lg_replay": 723,
+     "lg_hit": 38878,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   }
+  },
+  "scipy": {
+   "status": "0",
+   "fun": "367.1958804307489",
+   "nit": "600",
+   "nfev": "597",
+   "njev": "475",
+   "nhev": "475",
+   "cg_niter": "4481",
+   "optimality": "0.04435382756560946",
+   "barrier_parameter": "0.004000000000000001"
+  },
+  "time_v": {
+   "user": 1355542.37,
+   "sys": 1186.53,
+   "wall": 10992.0,
+   "maxrss_kb": 204025720.0,
+   "exit": 1.0
+  },
+  "exit": 1,
+  "errors": [
+   "Traceback (most recent call last):",
+   "    raise ValueError(",
+   "ValueError: face_held_covariance: no constraint is active and the loss Hessian is not positive definite on the floating parameters: this is not a minimum."
+  ],
+  "load_start": 129.33,
+  "load_end": 198.01,
+  "last_iter": [
+   599,
+   367.1958804307489
+  ]
+ },
+ "G2": {
+  "phases": {
+   "setup": {
+    "wall_s": 132.1534378528595,
+    "cpu_s": 7746.9372357589455,
+    "Gcyc": 24345.46447924912,
+    "Ginstr": 50871.08012122862,
+    "rss_max_GB": 54.52,
+    "counts": {
+     "lg_replay": 5,
+     "lg_hit": 85
+    }
+   },
+   "minimisation": {
+    "wall_s": 11551.700000047684,
+    "cpu_s": 1439303.649567502,
+    "Gcyc": 4946950.630399145,
+    "Ginstr": 5893629.848833474,
+    "rss_max_GB": 63.3,
+    "counts": {
+     "lg_hit": 31323,
+     "lg_replay": 717
+    }
+   },
+   "post-fit Hessian": {
+    "wall_s": 1647.7000000476837,
+    "cpu_s": 200440.53785174107,
+    "Gcyc": 643522.263040313,
+    "Ginstr": 1029776.27024535,
+    "rss_max_GB": 64.74,
+    "counts": {
+     "lg_hit": 7470,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   },
+   "total": {
+    "wall_s": 13353.467763185501,
+    "cpu_s": 1649539.7275699996,
+    "Gcyc": 5621766.804875792,
+    "Ginstr": 6982596.997257718,
+    "rss_max_GB": 64.74,
+    "counts": {
+     "lg_replay": 723,
+     "lg_hit": 38878,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   }
+  },
+  "scipy": {
+   "status": "0",
+   "fun": "367.1958804307489",
+   "nit": "600",
+   "nfev": "597",
+   "njev": "475",
+   "nhev": "475",
+   "cg_niter": "4481",
+   "optimality": "0.04435382756560946",
+   "barrier_parameter": "0.004000000000000001"
+  },
+  "time_v": {
+   "user": 1614865.35,
+   "sys": 21031.14,
+   "wall": 13353.0,
+   "maxrss_kb": 68001120.0,
+   "exit": 1.0
+  },
+  "exit": 1,
+  "errors": [
+   "Traceback (most recent call last):",
+   "    raise ValueError(",
+   "ValueError: face_held_covariance: no constraint is active and the loss Hessian is not positive definite on the floating parameters: this is not a minimum."
+  ],
+  "load_start": 178.87,
+  "load_end": 127.99,
+  "last_iter": [
+   599,
+   367.1958804307489
+  ]
+ },
+ "G3": {
+  "phases": {
+   "setup": {
+    "wall_s": 66.57744121551514,
+    "cpu_s": 3204.9631799988465,
+    "Gcyc": 10199.015846722192,
+    "Ginstr": 18487.126419933822,
+    "rss_max_GB": 53.72,
+    "counts": {
+     "lg_replay": 5,
+     "lg_hit": 85
+    }
+   },
+   "minimisation": {
+    "wall_s": 2891.0,
+    "cpu_s": 343857.9758890891,
+    "Gcyc": 1159813.5201262222,
+    "Ginstr": 1174299.4227286554,
+    "rss_max_GB": 62.39,
+    "counts": {
+     "lg_hit": 31448,
+     "lg_replay": 696
+    }
+   },
+   "post-fit Hessian": {
+    "wall_s": 389.0,
+    "cpu_s": 49307.757044981896,
+    "Gcyc": 163749.64427593624,
+    "Ginstr": 240311.13864721326,
+    "rss_max_GB": 64.72,
+    "counts": {
+     "lg_hit": 7470,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   },
+   "total": {
+    "wall_s": 3355.5799939632416,
+    "cpu_s": 397016.96386,
+    "Gcyc": 1335914.62369796,
+    "Ginstr": 1435658.344818459,
+    "rss_max_GB": 64.72,
+    "counts": {
+     "lg_replay": 702,
+     "lg_hit": 39003,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   }
+  },
+  "scipy": {
+   "status": "0",
+   "fun": "367.1909116870085",
+   "nit": "600",
+   "nfev": "597",
+   "njev": "496",
+   "nhev": "496",
+   "cg_niter": "4442",
+   "optimality": "0.05558186534009657",
+   "barrier_parameter": "0.004000000000000001"
+  },
+  "time_v": {
+   "user": 393834.5,
+   "sys": 264.3,
+   "wall": 3355.45,
+   "maxrss_kb": 68116028.0,
+   "exit": 1.0
+  },
+  "exit": 1,
+  "errors": [
+   "Traceback (most recent call last):",
+   "    raise ValueError(",
+   "ValueError: face_held_covariance: no constraint is active and the loss Hessian is not positive definite on the floating parameters: this is not a minimum."
+  ],
+  "load_start": 118.46,
+  "load_end": 132.59,
+  "last_iter": [
+   599,
+   367.1909116870085
+  ]
+ },
+ "E1": {
+  "phases": {
+   "setup": {
+    "wall_s": 64.31900715827942,
+    "cpu_s": 3102.4135642807896,
+    "Gcyc": 9809.549333716082,
+    "Ginstr": 18773.96026359862,
+    "rss_max_GB": 54.14,
+    "counts": {
+     "lg_replay": 5,
+     "lg_hit": 85
+    }
+   },
+   "minimisation": {
+    "wall_s": 13874.799999952316,
+    "cpu_s": 1756896.6462550734,
+    "Gcyc": 5788501.235629537,
+    "Ginstr": 8871381.659808276,
+    "rss_max_GB": 66.03,
+    "counts": {
+     "lg_hit": 13359,
+     "hvp_req0": 612,
+     "hvp_req": 2701,
+     "hvp_exec": 1976,
+     "lg_replay": 179
+    }
+   },
+   "post-fit Hessian": {
+    "wall_s": 372.2000000476837,
+    "cpu_s": 47069.78346479344,
+    "Gcyc": 154786.20799015,
+    "Ginstr": 240083.597350231,
+    "rss_max_GB": 66.64,
+    "counts": {
+     "lg_hit": 7471,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   },
+   "EDM/cov": {
+    "wall_s": 0.9000000953674316,
+    "cpu_s": 59.480282759666444,
+    "Gcyc": 188.887072602,
+    "Ginstr": 289.561835464,
+    "rss_max_GB": null,
+    "counts": {}
+   },
+   "impacts (trad)": {
+    "wall_s": 4.400000095367432,
+    "cpu_s": 309.03071608686446,
+    "Gcyc": 991.516019451,
+    "Ginstr": 1416.960645772,
+    "rss_max_GB": null,
+    "counts": {
+     "lg_hit": 7470,
+     "hvp_req": 57,
+     "hvp_req0": 3677
+    }
+   },
+   "impacts (global)": {
+    "wall_s": 1.2999999523162842,
+    "cpu_s": 121.75415257978439,
+    "Gcyc": 406.590999786,
+    "Ginstr": 420.859798908,
+    "rss_max_GB": null,
+    "counts": {
+     "lg_hit": 784
+    }
+   },
+   "hists": {
+    "wall_s": 15.099999904632568,
+    "cpu_s": 1128.0888906869889,
+    "Gcyc": 3740.236541611,
+    "Ginstr": 3871.237381628,
+    "rss_max_GB": 67.11,
+    "counts": {
+     "lg_hit": 3820,
+     "lg_replay": 3,
+     "hvp_req": 57,
+     "hvp_req0": 3677
+    }
+   },
+   "total": {
+    "wall_s": 14339.192028284073,
+    "cpu_s": 1808872.9757400004,
+    "Gcyc": 5959023.544407681,
+    "Ginstr": 9136873.433835236,
+    "rss_max_GB": 67.11,
+    "counts": {
+     "lg_replay": 187,
+     "lg_hit": 32989,
+     "hvp_req0": 11643,
+     "hvp_req": 2872,
+     "hvp_exec": 2032
+    }
+   }
+  },
+  "scipy": {
+   "status": "1",
+   "fun": "367.1377217727995",
+   "nit": "151",
+   "nfev": "142",
+   "njev": "104",
+   "nhev": "104",
+   "cg_niter": "2494",
+   "optimality": "2.911486967072108e-07",
+   "barrier_parameter": "1.2800000000000007e-06"
+  },
+  "time_v": {
+   "user": 1796334.25,
+   "sys": 483.4,
+   "wall": 14339.0,
+   "maxrss_kb": 70789052.0,
+   "exit": 0.0
+  },
+  "exit": 0,
+  "errors": [],
+  "load_start": 113.59,
+  "load_end": 110.72,
+  "last_iter": [
+   150,
+   367.1377217727995
+  ]
+ },
+ "E0": {
+  "phases": {
+   "setup": {
+    "wall_s": 158.38713026046753,
+    "cpu_s": 14703.50515450424,
+    "Gcyc": 46309.52395044653,
+    "Ginstr": 104993.21572228197,
+    "rss_max_GB": 188.93,
+    "counts": {
+     "lg_replay": 5,
+     "lg_hit": 85
+    }
+   },
+   "minimisation": {
+    "wall_s": 49915.0,
+    "cpu_s": 6355225.954408956,
+    "Gcyc": 20898413.720546026,
+    "Ginstr": 36785472.80888638,
+    "rss_max_GB": 195.15,
+    "counts": {
+     "lg_hit": 9513,
+     "hvp_req0": 456,
+     "hvp_req": 1902,
+     "hvp_exec": 1902,
+     "lg_replay": 129
+    }
+   },
+   "post-fit Hessian": {
+    "wall_s": 1775.7999999523163,
+    "cpu_s": 226099.20202993203,
+    "Gcyc": 688978.10456426,
+    "Ginstr": 1032935.85017156,
+    "rss_max_GB": 195.81,
+    "counts": {
+     "lg_hit": 7471,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   },
+   "EDM/cov": {
+    "wall_s": 1.0,
+    "cpu_s": 74.67812540054321,
+    "Gcyc": 240.045860832,
+    "Ginstr": 389.60547004,
+    "rss_max_GB": null,
+    "counts": {}
+   },
+   "impacts (trad)": {
+    "wall_s": 1695.4000000953674,
+    "cpu_s": 215021.19216417504,
+    "Gcyc": 640591.180523048,
+    "Ginstr": 1030388.656937968,
+    "rss_max_GB": 196.52,
+    "counts": {
+     "lg_hit": 7470,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   },
+   "impacts (global)": {
+    "wall_s": 1.5,
+    "cpu_s": 69.1932693901062,
+    "Gcyc": 200.794131832,
+    "Ginstr": 332.512111872,
+    "rss_max_GB": null,
+    "counts": {
+     "lg_hit": 784
+    }
+   },
+   "hists": {
+    "wall_s": 1928.9000000953674,
+    "cpu_s": 244885.4369237919,
+    "Gcyc": 750370.918111884,
+    "Ginstr": 1031207.602807184,
+    "rss_max_GB": 196.41,
+    "counts": {
+     "lg_hit": 3822,
+     "hvp_req": 57,
+     "hvp_exec": 56,
+     "hvp_req0": 3677
+    }
+   },
+   "total": {
+    "wall_s": 55487.17455911636,
+    "cpu_s": 7056393.376629986,
+    "Gcyc": 23026052.666141033,
+    "Ginstr": 39986944.96094549,
+    "rss_max_GB": 196.52,
+    "counts": {
+     "lg_replay": 134,
+     "lg_hit": 29146,
+     "hvp_req0": 11487,
+     "hvp_req": 2073,
+     "hvp_exec": 2070
+    }
+   }
+  },
+  "scipy": {
+   "status": "1",
+   "fun": "367.1377217727582",
+   "nit": "112",
+   "nfev": "104",
+   "njev": "78",
+   "nhev": "78",
+   "cg_niter": "1748",
+   "optimality": "5.978086013158634e-07",
+   "barrier_parameter": "1.2800000000000007e-06"
+  },
+  "time_v": {
+   "user": 7011469.87,
+   "sys": 696.0,
+   "wall": 55487.0,
+   "maxrss_kb": 206156028.0,
+   "exit": 0.0
+  },
+  "exit": 0,
+  "errors": [],
+  "load_start": 102.66,
+  "load_end": 374.24,
+  "last_iter": [
+   111,
+   367.1377217727582
+  ]
+ }
+}

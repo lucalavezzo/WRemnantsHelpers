@@ -1,0 +1,180 @@
+From 25579f9e18c1b4189f4fa0057a40b0690a6dd726 Mon Sep 17 00:00:00 2001
+From: Luca Lavezzo <lavezzo@mit.edu>
+Date: Tue, 15 Dec 2026 17:32:13 -0500
+Subject: [PATCH] local capacity patch, not upstream: kMaxParams 64 -> 65 (clad
+ Hessian ranges p[0:64], *_h65 wrappers)
+
+Adapted from Arne Reimers's Stage 23 ad_capacity_65.patch to afaf4b08 + !40/!41/!42/!44,
+for the 65-parameter Stage 24 HQ registry (ad-stack-benchmark/261215-cache-build).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/scetlib/qT/ad/ad_data.hpp |  2 +-
+ src/qT/ad/ad_derivs_clad.cpp      | 40 +++++++++++++++----------------
+ 2 files changed, 21 insertions(+), 21 deletions(-)
+
+diff --git a/include/scetlib/qT/ad/ad_data.hpp b/include/scetlib/qT/ad/ad_data.hpp
+index 5e1e5362..6eac9889 100644
+--- a/include/scetlib/qT/ad/ad_data.hpp
++++ b/include/scetlib/qT/ad/ad_data.hpp
+@@ -29,7 +29,7 @@ namespace ad
+ 
+ constexpr int kMaxOrders = 4;     ///< fixed-order series coefficients 0..3 (LO..N3LO)
+ constexpr int kMaxChannels = 16;  ///< max partonic channels (W has 12)
+-constexpr int kMaxParams = 64;
++constexpr int kMaxParams = 65;
+ constexpr int kMaxEigVar = 48;    ///< max PDF eigenvector coefficients    ///< max simultaneous differentiation parameters
+ /// max member ROWS in a rule: a +/- pair per eigenvector, plus the alphaS and
+ /// muF pairs. Bounds the per-row weight array the blend indexes.
+diff --git a/src/qT/ad/ad_derivs_clad.cpp b/src/qT/ad/ad_derivs_clad.cpp
+index c26bcf3e..2dadc208 100644
+--- a/src/qT/ad/ad_derivs_clad.cpp
++++ b/src/qT/ad/ad_derivs_clad.cpp
+@@ -50,16 +50,16 @@ double node_cval_wrap(const double* p)
+ double fo_wrap(const double* p)     { return fo_node_value(p); }
+ double fo_wrap_h8(const double* p)  { return fo_node_value(p); }
+ double fo_wrap_h24(const double* p) { return fo_node_value(p); }
+-double fo_wrap_h64(const double* p) { return fo_node_value(p); }
++double fo_wrap_h65(const double* p) { return fo_node_value(p); }
+ 
+ double fom_wrap(const double* p)     { return fo_member_value(p); }
+ double fom_wrap_h8(const double* p)  { return fo_member_value(p); }
+ double fom_wrap_h24(const double* p) { return fo_member_value(p); }
+-double fom_wrap_h64(const double* p) { return fo_member_value(p); }
++double fom_wrap_h65(const double* p) { return fo_member_value(p); }
+ 
+ double node_cval_wrap_h8(const double* p)  { return node_cval(p); }
+ double node_cval_wrap_h24(const double* p) { return node_cval(p); }
+-double node_cval_wrap_h64(const double* p) { return node_cval(p); }
++double node_cval_wrap_h65(const double* p) { return node_cval(p); }
+ 
+ // Distinct wrapper per hessian range: clad's derived-function lookup does
+ // not distinguish hessian ranges of the same function, so a second range
+@@ -75,7 +75,7 @@ double node_value_wrap_h24(const double* p)
+    return node_value(p);
+ }
+ 
+-double node_value_wrap_h64(const double* p)
++double node_value_wrap_h65(const double* p)
+ {
+    return node_value(p);
+ }
+@@ -85,7 +85,7 @@ double node_value_wrap_h64(const double* p)
+ double gnu_point_wrap(const double* p)     { return gnu_point_value(p); }
+ double gnu_point_wrap_h8(const double* p)  { return gnu_point_value(p); }
+ double gnu_point_wrap_h24(const double* p) { return gnu_point_value(p); }
+-double gnu_point_wrap_h64(const double* p) { return gnu_point_value(p); }
++double gnu_point_wrap_h65(const double* p) { return gnu_point_value(p); }
+ 
+ } // namespace
+ 
+@@ -131,10 +131,10 @@ double node_cval_grad(const double* p, double* grad, int n_params)
+ /// the row slices.
+ double node_cval_hess(const double* p, double* hess, int n_params)
+ {
+-   static_assert(kMaxParams == 64, "update the clad::hessian parameter ranges");
++   static_assert(kMaxParams == 65, "update the clad::hessian parameter ranges");
+    static auto s_h8 = clad::hessian(node_cval_wrap_h8, "p[0:7]");
+    static auto s_h24 = clad::hessian(node_cval_wrap_h24, "p[0:23]");
+-   static auto s_h64 = clad::hessian(node_cval_wrap_h64, "p[0:63]");
++   static auto s_h65 = clad::hessian(node_cval_wrap_h65, "p[0:64]");
+ 
+    static thread_local double H[kMaxParams * kMaxParams];
+    const int rows = n_params <= 8 ? 8 : n_params <= 24 ? 24 : kMaxParams;
+@@ -145,7 +145,7 @@ double node_cval_hess(const double* p, double* hess, int n_params)
+    else if (rows == 24)
+       s_h24.execute(p, H);
+    else
+-      s_h64.execute(p, H);
++      s_h65.execute(p, H);
+ 
+    for (int i = 0; i < n_params; ++i)
+       for (int j = 0; j < n_params; ++j)
+@@ -174,7 +174,7 @@ template <class F8, class F24, class F64>
+ void fo_hess_dispatch(F8& h8, F24& h24, F64& h64,
+                       const double* p, double* hess, int n_params)
+ {
+-   static_assert(kMaxParams == 64, "update the clad::hessian parameter ranges");
++   static_assert(kMaxParams == 65, "update the clad::hessian parameter ranges");
+    static thread_local double H[kMaxParams * kMaxParams];
+    const int rows = n_params <= 8 ? 8 : n_params <= 24 ? 24 : kMaxParams;
+    for (int k = 0; k < rows * rows; ++k)
+@@ -198,8 +198,8 @@ double fo_value_hess(const double* p, double* hess, int n_params)
+ {
+    static auto s_h8 = clad::hessian(fo_wrap_h8, "p[0:7]");
+    static auto s_h24 = clad::hessian(fo_wrap_h24, "p[0:23]");
+-   static auto s_h64 = clad::hessian(fo_wrap_h64, "p[0:63]");
+-   fo_hess_dispatch(s_h8, s_h24, s_h64, p, hess, n_params);
++   static auto s_h65 = clad::hessian(fo_wrap_h65, "p[0:64]");
++   fo_hess_dispatch(s_h8, s_h24, s_h65, p, hess, n_params);
+    return fo_node_value(p);
+ }
+ 
+@@ -216,8 +216,8 @@ double fo_member_hess(const double* p, double* hess, int n_params)
+ {
+    static auto s_h8 = clad::hessian(fom_wrap_h8, "p[0:7]");
+    static auto s_h24 = clad::hessian(fom_wrap_h24, "p[0:23]");
+-   static auto s_h64 = clad::hessian(fom_wrap_h64, "p[0:63]");
+-   fo_hess_dispatch(s_h8, s_h24, s_h64, p, hess, n_params);
++   static auto s_h65 = clad::hessian(fom_wrap_h65, "p[0:64]");
++   fo_hess_dispatch(s_h8, s_h24, s_h65, p, hess, n_params);
+    return fo_member_value(p);
+ }
+ 
+@@ -234,10 +234,10 @@ double gnu_point_grad(const double* p, double* grad, int n_params)
+ /// row of its range, so the range must cover n_params (rows beyond it are zero).
+ double gnu_point_hess(const double* p, double* hess, int n_params)
+ {
+-   static_assert(kMaxParams == 64, "update the clad::hessian parameter ranges");
++   static_assert(kMaxParams == 65, "update the clad::hessian parameter ranges");
+    static auto s_h8 = clad::hessian(gnu_point_wrap_h8, "p[0:7]");
+    static auto s_h24 = clad::hessian(gnu_point_wrap_h24, "p[0:23]");
+-   static auto s_h64 = clad::hessian(gnu_point_wrap_h64, "p[0:63]");
++   static auto s_h65 = clad::hessian(gnu_point_wrap_h65, "p[0:64]");
+ 
+    static thread_local double H[kMaxParams * kMaxParams];
+    const int rows = n_params <= 8 ? 8 : n_params <= 24 ? 24 : kMaxParams;
+@@ -248,7 +248,7 @@ double gnu_point_hess(const double* p, double* hess, int n_params)
+    else if (rows == 24)
+       s_h24.execute(p, H);
+    else
+-      s_h64.execute(p, H);
++      s_h65.execute(p, H);
+ 
+    for (int i = 0; i < n_params; ++i)
+       for (int j = 0; j < n_params; ++j)
+@@ -264,19 +264,19 @@ bool gradient_is_exact()
+ 
+ double node_value_hess(const double* p, double* hess, int n_params)
+ {
+-   // clad ranges are inclusive: "p[0:63]" differentiates w.r.t. 64
++   // clad ranges are inclusive: "p[0:64]" differentiates w.r.t. 65
+    // parameters. Several instantiations are provided and dispatched on the
+    // active parameter count, since the generated hessian always evaluates
+    // every row of its range (rows beyond n_params are exactly zero but cost
+    // a full gradient sweep each).
+-   static_assert(kMaxParams == 64, "update the clad::hessian parameter ranges");
++   static_assert(kMaxParams == 65, "update the clad::hessian parameter ranges");
+    // NOTE the dispatch must guarantee rows >= n_params: the generated row
+    // gradients write one adjoint entry per parameter the kernel touches,
+    // regardless of the range, so a range narrower than the active parameter
+    // count would overflow the row slices.
+    static auto s_hess8 = clad::hessian(node_value_wrap_h8, "p[0:7]");
+    static auto s_hess24 = clad::hessian(node_value_wrap_h24, "p[0:23]");
+-   static auto s_hess64 = clad::hessian(node_value_wrap_h64, "p[0:63]");
++   static auto s_hess65 = clad::hessian(node_value_wrap_h65, "p[0:64]");
+ 
+    // thread_local so batch workers can evaluate concurrently
+    static thread_local double H[kMaxParams * kMaxParams];
+@@ -288,7 +288,7 @@ double node_value_hess(const double* p, double* hess, int n_params)
+    else if (rows == 24)
+       s_hess24.execute(p, H);
+    else
+-      s_hess64.execute(p, H);
++      s_hess65.execute(p, H);
+ 
+    for (int i = 0; i < n_params; ++i)
+       for (int j = 0; j < n_params; ++j)
+-- 
+2.52.1
+

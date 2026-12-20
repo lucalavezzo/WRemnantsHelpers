@@ -1,0 +1,404 @@
+{
+ "format": 3,
+ "format_expected": 3,
+ "n_eig": 29,
+ "has_as": 1,
+ "has_muf": 0,
+ "git": "{\"commit\": \"25579f9e18c1b4189f4fa0057a40b0690a6dd726\", \"branch\": \"s24-cache-build\", \"diff\": \"\"}",
+ "n_params": 65,
+ "names": [
+  "alphas",
+  "np_eff_lambda_inf",
+  "np_eff_lambda2",
+  "np_eff_lambda4",
+  "np_eff_delta_lambda2",
+  "np_gnu_lambda_inf",
+  "np_gnu_lambda2",
+  "np_gnu_lambda4",
+  "np_gnu_b0_bmax",
+  "tnp_gamma_cusp",
+  "tnp_gamma_mu_q",
+  "tnp_gamma_nu",
+  "tnp_s",
+  "tnp_b_qqV",
+  "tnp_b_qqbarV",
+  "tnp_b_qqS",
+  "tnp_b_qqDS",
+  "tnp_b_qg",
+  "tnp_h_qqV",
+  "scale_kappa_R",
+  "scale_x1",
+  "scale_x2",
+  "scale_x3",
+  "scale_kappa_F",
+  "hq_mum_b",
+  "hq_mum_c",
+  "hq_tnp_cs_b",
+  "hq_tnp_cs_c",
+  "hq_tnp_cusp_b",
+  "hq_tnp_cusp_c",
+  "hq_tnp_beam_b",
+  "hq_tnp_beam_c",
+  "hq_tnp_primary2_b",
+  "hq_tnp_primary2_c",
+  "hq_blend",
+  "hq_blend_c",
+  "pdf_eig0",
+  "pdf_eig1",
+  "pdf_eig2",
+  "pdf_eig3",
+  "pdf_eig4",
+  "pdf_eig5",
+  "pdf_eig6",
+  "pdf_eig7",
+  "pdf_eig8",
+  "pdf_eig9",
+  "pdf_eig10",
+  "pdf_eig11",
+  "pdf_eig12",
+  "pdf_eig13",
+  "pdf_eig14",
+  "pdf_eig15",
+  "pdf_eig16",
+  "pdf_eig17",
+  "pdf_eig18",
+  "pdf_eig19",
+  "pdf_eig20",
+  "pdf_eig21",
+  "pdf_eig22",
+  "pdf_eig23",
+  "pdf_eig24",
+  "pdf_eig25",
+  "pdf_eig26",
+  "pdf_eig27",
+  "pdf_eig28"
+ ],
+ "names_equal_expected_registry": true,
+ "names_same_set_as_expected": true,
+ "anchor": {
+  "alphas": 0.118,
+  "np_eff_lambda_inf": 1.0,
+  "np_eff_lambda2": 0.4,
+  "np_eff_lambda4": 0.4,
+  "np_eff_delta_lambda2": 0.0,
+  "np_gnu_lambda_inf": 2.0,
+  "np_gnu_lambda2": 0.15,
+  "np_gnu_lambda4": 0.0,
+  "np_gnu_b0_bmax": 1.0,
+  "tnp_gamma_cusp": 0.0,
+  "tnp_gamma_mu_q": 0.0,
+  "tnp_gamma_nu": 0.0,
+  "tnp_s": 0.0,
+  "tnp_b_qqV": 0.0,
+  "tnp_b_qqbarV": 0.0,
+  "tnp_b_qqS": 0.0,
+  "tnp_b_qqDS": 0.0,
+  "tnp_b_qg": 0.0,
+  "tnp_h_qqV": 0.0,
+  "scale_kappa_R": 1.0,
+  "scale_x1": 0.2,
+  "scale_x2": 0.6,
+  "scale_x3": 1.0,
+  "scale_kappa_F": 1.0,
+  "hq_mum_b": 0.0,
+  "hq_mum_c": 0.0,
+  "hq_tnp_cs_b": 0.0,
+  "hq_tnp_cs_c": 0.0,
+  "hq_tnp_cusp_b": 0.0,
+  "hq_tnp_cusp_c": 0.0,
+  "hq_tnp_beam_b": 0.0,
+  "hq_tnp_beam_c": 0.0,
+  "hq_tnp_primary2_b": 0.0,
+  "hq_tnp_primary2_c": 0.0,
+  "hq_blend": 0.0,
+  "hq_blend_c": 0.0,
+  "pdf_eig0": 0.0,
+  "pdf_eig1": 0.0,
+  "pdf_eig2": 0.0,
+  "pdf_eig3": 0.0,
+  "pdf_eig4": 0.0,
+  "pdf_eig5": 0.0,
+  "pdf_eig6": 0.0,
+  "pdf_eig7": 0.0,
+  "pdf_eig8": 0.0,
+  "pdf_eig9": 0.0,
+  "pdf_eig10": 0.0,
+  "pdf_eig11": 0.0,
+  "pdf_eig12": 0.0,
+  "pdf_eig13": 0.0,
+  "pdf_eig14": 0.0,
+  "pdf_eig15": 0.0,
+  "pdf_eig16": 0.0,
+  "pdf_eig17": 0.0,
+  "pdf_eig18": 0.0,
+  "pdf_eig19": 0.0,
+  "pdf_eig20": 0.0,
+  "pdf_eig21": 0.0,
+  "pdf_eig22": 0.0,
+  "pdf_eig23": 0.0,
+  "pdf_eig24": 0.0,
+  "pdf_eig25": 0.0,
+  "pdf_eig26": 0.0,
+  "pdf_eig27": 0.0,
+  "pdf_eig28": 0.0
+ },
+ "n_bins": 770,
+ "n_unique_bins": 770,
+ "bins_equal_runcard_grid_in_order": true,
+ "bins_same_set_as_runcard_grid": true,
+ "bins_equal_arne_stage23_full_grid": true,
+ "rule_version": 26,
+ "rule_opts": {
+  "n_train": 9,
+  "n_hvp": 1,
+  "with_hess": 0,
+  "scale": 0.15,
+  "seed": 4242,
+  "orthogonal": 1,
+  "zero_absolute": 1,
+  "rank_tol": 0.0,
+  "tol": 1e-12,
+  "resid_target": 1e-07,
+  "max_iter": 0,
+  "max_iter_mult": 10.0
+ },
+ "rule_meta": {
+  "n_eig": 29,
+  "as_index": 0,
+  "as_cen": 0.118,
+  "as_step": 0.001999999999999995,
+  "muf_index": 23
+ },
+ "rule_fingerprint_len": 1992,
+ "rule_fingerprint_sha256": "402346694d53e774db319c7f0f8f6fd35d83e72de59640d64c0fd946623be6fd",
+ "rule_fingerprint_text_head": "fo=v3|boson=23|fo=2|nf=5|pdf=CT18ZNNLO:0|Ecm=1.30000000000000000e+04|kappaFO=1.00000000000000000e+00|kappaf=1.00000000000000000e+00|muFOfix=0.00000000000000000e+00|vjet=1|xrule=64|zrule=64|adaptive=1|trel=1.00000000000000002e-03|tabs=0.00000000000000000e+00|cap=4096|qtriang=0|direct=1|vjlumi=gpw2609|muRres=1|nonscut=0.00000000000000000e+00|as=1.17999999999999994e-01:9.11876000000000033e+01:3|ew=7.",
+ "rule_anchor_equals_npz_anchor": true,
+ "n_rules": 770,
+ "n_unique_rule_keys": 770,
+ "rule_keys_equal_bins_in_order": true,
+ "n_var_per_rule": [
+  60
+ ],
+ "nnls": {
+  "n_capped": 0,
+  "capped_bins": [],
+  "n_iter_max": 9126,
+  "n_iter_median": 3757.5,
+  "n_iter_min": 824,
+  "resid_max": 1.137842414074905e-05,
+  "resid_median": 5.958642708352768e-08,
+  "resid_n_nan": 0,
+  "worst_resid_bins": [
+   [
+    [
+     60.0,
+     120.0,
+     2.0,
+     2.5,
+     1.0,
+     1.5
+    ],
+    1.137842414074905e-05,
+    1001
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     1.8,
+     2.0,
+     1.0,
+     1.5
+    ],
+    5.612816760648682e-06,
+    1401
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     2.0,
+     2.5,
+     2.0,
+     2.5
+    ],
+    4.7964521344715855e-06,
+    1601
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     2.0,
+     2.5,
+     1.5,
+     2.0
+    ],
+    4.768536933449748e-06,
+    1601
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     1.8,
+     2.0,
+     0.5,
+     1.0
+    ],
+    4.663501355114226e-06,
+    1601
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     2.0,
+     2.5,
+     0.5,
+     1.0
+    ],
+    4.636565259283653e-06,
+    1601
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     1.5,
+     1.8,
+     1.0,
+     1.5
+    ],
+    3.01013487880034e-06,
+    2001
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     1.8,
+     2.0,
+     2.0,
+     2.5
+    ],
+    2.9251531017040686e-06,
+    1801
+   ]
+  ],
+  "most_iter_bins": [
+   [
+    [
+     60.0,
+     120.0,
+     1.8,
+     2.0,
+     80.0,
+     90.0
+    ],
+    9126,
+    2.6513588341695198e-08
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     1.1,
+     1.3,
+     80.0,
+     90.0
+    ],
+    8966,
+    2.5160009553406105e-08
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     0.3,
+     0.5,
+     80.0,
+     90.0
+    ],
+    8900,
+    2.935222901428195e-08
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     0.5,
+     0.7,
+     80.0,
+     90.0
+    ],
+    8736,
+    2.3773561760821313e-08
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     0.9,
+     1.1,
+     80.0,
+     90.0
+    ],
+    8619,
+    1.7530809346951106e-08
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     0.7,
+     0.9,
+     90.0,
+     100.0
+    ],
+    8575,
+    1.5983210102512463e-08
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     0.9,
+     1.1,
+     90.0,
+     100.0
+    ],
+    8267,
+    1.619185871920495e-08
+   ],
+   [
+    [
+     60.0,
+     120.0,
+     0.0,
+     0.15,
+     80.0,
+     90.0
+    ],
+    8247,
+    2.873226957371714e-08
+   ]
+  ]
+ },
+ "fo_blob": {
+  "version": "<class 'bytes'>",
+  "fingerprint": "<class 'bytes'>",
+  "keys": [
+   "bilin",
+   "bilin0",
+   "deltas",
+   "fingerprint",
+   "grid",
+   "meta",
+   "poly",
+   "var_bins",
+   "var_g",
+   "version"
+  ]
+ }
+}

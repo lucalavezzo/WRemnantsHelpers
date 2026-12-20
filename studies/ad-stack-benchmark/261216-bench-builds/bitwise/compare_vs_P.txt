@@ -1,0 +1,16 @@
+== shard job0000_b0-1  (ref P: n_params=65, hvp1b==hvp1 True, back==p0 True, hess.v1 vs hvp1 max rel 1.33e-15)
+  MPH            vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+  MPH_py43       missing
+  MPH_py4347     missing
+== shard job0001_b1-2  (ref P: n_params=65, hvp1b==hvp1 True, back==p0 True, hess.v1 vs hvp1 max rel 2.66e-14)
+  MPH            vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+  MPH_py43       vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+  MPH_py4347     vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+== shard job0004_b4-8  (ref P: n_params=65, hvp1b==hvp1 True, back==p0 True, hess.v1 vs hvp1 max rel 5.35e-13)
+  MPH            vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+  MPH_py43       vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+  MPH_py4347     vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+== shard job0215_b708-712  (ref P: n_params=65, hvp1b==hvp1 True, back==p0 True, hess.v1 vs hvp1 max rel 4.33e-13)
+  MPH            vg_p0_val=bitwise  vg_p0_jac=bitwise  vg_p1_val=bitwise  vg_p1_jac=bitwise  hvp1_p1=bitwise  hvp2_p1=bitwise  hvp1b_p1=bitwise  hess_p1=bitwise  vg_p0_back_val=bitwise  vg_p0_back_jac=bitwise
+  MPH_py43       missing
+  MPH_py4347     missing

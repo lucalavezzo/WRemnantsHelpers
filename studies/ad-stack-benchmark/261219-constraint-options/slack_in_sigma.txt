@@ -1,0 +1,13 @@
+physical lambdas {'lambda2': np.float64(-0.25747945489893886), 'lambda4': np.float64(0.004490092888688013), 'delta_lambda2': np.float64(0.07377867061500577), 'lambda2_nu': np.float64(0.0934881026633352)} L2(0) = 5.127835507578859e-08
+row values (log): [0.0934881026633352, 0.01347027866606404, 7.386858192963323] multipliers: [-1.3540370886761752e-05, -9.169097551450377e-05, -1.6597006038994155e-07]
+lambda2_nu>=0                value 0.093488  sigma 0.01626  slack/sigma 5.751  dloss-to-face 0.5z^2 = 16.54
+cubic(Y=0)                   value 0.01347  sigma 0.08131  slack/sigma 0.166  dloss-to-face 0.5z^2 = 0.01372
+union b>=0 OR lambda4>=0     value 7.3869  sigma 11.48  slack/sigma 0.643  dloss-to-face 0.5z^2 = 0.207
+union corner: Mahalanobis distance (2 params, others fixed) = 0.6462328453673978
+delta_lambda2 / sigma = 0.6431926407442593
+barrier mu=0.1: cubic row held at 0.4097 sigma (vs 0.1657); one-row loss bias 0.0298
+barrier mu=0.02: cubic row held at 0.2467 sigma (vs 0.1657); one-row loss bias 0.00329
+barrier mu=0.004: cubic row held at 0.1871 sigma (vs 0.1657); one-row loss bias 0.000229
+barrier mu=0.001: cubic row held at 0.1715 sigma (vs 0.1657); one-row loss bias 1.7e-05
+barrier mu=0.0008: cubic row held at 0.1704 sigma (vs 0.1657); one-row loss bias 1.1e-05
+barrier mu=0.0001: cubic row held at 0.1663 sigma (vs 0.1657); one-row loss bias 1.81e-07

@@ -1,0 +1,9 @@
+== S1 sub-fit end - its start (E1 minimum): 3732 params in E0-sigma units, max |dx|/sigma 1.082e+01; d(alphaS)/sigma -3.521e+00
+   largest: hq_mum_c +1.082e+01, hq_mum_b +5.416e+00, resumTNP_b_qqV +3.718e+00, alphaS -3.521e+00, hq_tnp_cs_c -3.458e+00, lambda2_nu +2.271e+00
+   params only in S1 sub-fit end: 39
+== S0 sub-fit end - its start (E0 minimum): 3732 params in E0-sigma units, max |dx|/sigma 1.082e+01; d(alphaS)/sigma -3.521e+00
+   largest: hq_mum_c +1.082e+01, hq_mum_b +5.416e+00, resumTNP_b_qqV +3.718e+00, alphaS -3.521e+00, hq_tnp_cs_c -3.458e+00, lambda2_nu +2.271e+00
+   params only in S0 sub-fit end: 39
+== S1 sub-fit end - S0 sub-fit end: 3732 params in E0-sigma units, max |dx|/sigma 1.127e-03; d(alphaS)/sigma +2.063e-04
+   largest: hq_mum_c -1.127e-03, alphaS +2.063e-04, hq_blend -1.511e-04, hq_mum_b +1.150e-04, pdfEig28 +6.886e-05, pdfEig14 +5.379e-05
+   39 sub-fit-only params: max |dx| 2.392e-06 (raw units); e.g. ['saturated_ch0_ptll0', 'saturated_ch0_ptll1']

@@ -1,0 +1,30 @@
+reference E0: loss 367.1377217727582; faces (constraint values) [0.09348810507827218, 0.01347028217334234, 7.386856604327359]; multipliers [-1.4798377656372088e-05, -9.701701441358122e-05, -1.6468698491538675e-07]; status 1 optimality 5.978086013158634e-07 barrier 1.2800000000000007e-06
+  edmval 3.475379888442774e-11 n params 3733 floating (sigma>0) 3732
+
+== E1 vs E0: dloss +4.133e-11 (loss 367.1377217727995); status 1 nit 151 optimality 2.911486967072108e-07 barrier 1.2800000000000007e-06
+   max |dx|/sigma 8.023e-07; d(alphaS)/sigma -2.356e-07; frozen params moved: 0
+   largest: pdfEig3 -0.000, pdfEig7 -0.000, pdfEig10 +0.000, mb_up -0.000, resumTransition2 -0.000, hq_tnp_cs_c -0.000
+   constraint values [0.0934881026633352, 0.01347027866606404, 7.386858192963323] multipliers [-1.3540370886761752e-05, -9.169097551450377e-05, -1.6597006038994155e-07]
+   sigma ratio - 1: max |.| 9.92e-07; sigma(alphaS) ratio - 1 +3.84e-08; cov max |dC_ij|/(s_i s_j) 1.98e-06; edmval 3.414727660131287e-11
+   impacts: max |diff| / max |ref| 1.01e-07
+   global_impacts: max |diff| / max |ref| 3.02e-07
+   impacts_grouped: max |diff| / max |ref| 1.16e-07
+   global_impacts_grouped: max |diff| / max |ref| 1.58e-07
+
+== G1 vs E0: dloss +5.816e-02 (loss 367.1958804307489); status 0 nit 600 optimality 0.04435382756560946 barrier 0.004000000000000001
+   max |dx|/sigma 1.237e+00; d(alphaS)/sigma -1.406e-02; frozen params moved: 0
+   largest: lambda2 -1.237, delta_lambda2 +1.134, hq_blend_c -0.520, lambda4 +0.514, hq_mum_c +0.390, hq_tnp_cusp_c -0.281
+   constraint values [0.09130078199574884, 0.05526775297218656, 20.421569560707972] multipliers [-0.17486181215614963, -0.29265883420593286, 0.0005534778420895668]
+   no post-fit results (post-fit crashed): no covariance / impacts to compare
+
+== G2 vs E0: dloss +5.816e-02 (loss 367.1958804307489); status 0 nit 600 optimality 0.04435382756560946 barrier 0.004000000000000001
+   max |dx|/sigma 1.237e+00; d(alphaS)/sigma -1.406e-02; frozen params moved: 0
+   largest: lambda2 -1.237, delta_lambda2 +1.134, hq_blend_c -0.520, lambda4 +0.514, hq_mum_c +0.390, hq_tnp_cusp_c -0.281
+   constraint values [0.09130078199574884, 0.05526775297218656, 20.421569560707972] multipliers [-0.17486181215614963, -0.29265883420593286, 0.0005534778420895668]
+   no post-fit results (post-fit crashed): no covariance / impacts to compare
+
+== G3 vs E0: dloss +5.319e-02 (loss 367.1909116870085); status 0 nit 600 optimality 0.05558186534009657 barrier 0.004000000000000001
+   max |dx|/sigma 1.088e+00; d(alphaS)/sigma -1.187e-02; frozen params moved: 0
+   largest: lambda2 -1.088, delta_lambda2 +1.006, lambda4 +0.439, hq_blend_c -0.423, hq_mum_c +0.327, hq_tnp_cusp_c -0.240
+   constraint values [0.09167888789149725, 0.04916164808920792, 18.946518820052994] multipliers [0.12847253367664088, -0.48012111656266354, 0.0020169899193884853]
+   no post-fit results (post-fit crashed): no covariance / impacts to compare

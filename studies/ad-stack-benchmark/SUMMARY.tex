@@ -1,0 +1,483 @@
+% title: Benchmarking the SCETlib-AD speed/memory stack on Arne's massive bT_qT setup
+% slug: ad-stack-benchmark
+% status: active
+% period: 2026-12-15 – 2026-12-20
+% updated: 2026-12-20
+% covers: 2026-12-20
+%
+% Built with scripts/summary_pdf.py ad-stack-benchmark (title block from the metadata above).
+% Figures: summary_figs/ (copies of the task plots + two made by summary_figs/make_summary_figs.py).
+\documentclass[10pt,a4paper]{article}
+
+% ---- page and fonts ----
+\usepackage[a4paper,top=16mm,bottom=20mm,left=18mm,right=18mm,footskip=9mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage[font=small,labelfont={bf,sf},margin=6pt,skip=4pt]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[section,below]{placeins}   % a result's figure stays inside its section
+\usepackage{tikz}                      % for a schematic / pipeline figure (Section 2)
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{url}
+% siunitx is not installed on the submit host's TeX Live; these fallbacks cover the usual
+% \num{0.547}, \SI{2.3}{\GeV}, \SI{0.14}{\percent} (no e-notation: write 1.2\times10^{-3}).
+\IfFileExists{siunitx.sty}{\usepackage{siunitx}}{}
+\providecommand\num[1]{\ensuremath{#1}}
+\providecommand\si[1]{\ensuremath{\mathrm{#1}}}
+\providecommand\SI[2]{\ensuremath{#1\,\mathrm{#2}}}
+\providecommand\GeV{GeV}\providecommand\MeV{MeV}\providecommand\TeV{TeV}
+\providecommand\percent{\%}\providecommand\pb{pb}\providecommand\fb{fb}
+\definecolor{sumblue}{HTML}{1B5FAE}
+\definecolor{sumrule}{HTML}{2A78D6}
+\definecolor{sumbox}{HTML}{EEF4FB}
+\definecolor{sumgray}{HTML}{5A5A5A}
+\definecolor{sumwarn}{HTML}{8A5A00}
+\usepackage[colorlinks=true,linkcolor=sumblue,urlcolor=sumblue,citecolor=sumblue,
+            pdfborder={0 0 0}]{hyperref}
+
+% unicode copied from a logbook would otherwise stop pdflatex
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{03B3}{\ensuremath{\gamma}}
+\DeclareUnicodeCharacter{03B4}{\ensuremath{\delta}}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\epsilon}}
+\DeclareUnicodeCharacter{03B7}{\ensuremath{\eta}}
+\DeclareUnicodeCharacter{03B8}{\ensuremath{\theta}}
+\DeclareUnicodeCharacter{03BA}{\ensuremath{\kappa}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03BD}{\ensuremath{\nu}}
+\DeclareUnicodeCharacter{03C0}{\ensuremath{\pi}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+\DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\phi}}
+\DeclareUnicodeCharacter{03C7}{\ensuremath{\chi}}
+\DeclareUnicodeCharacter{03C8}{\ensuremath{\psi}}
+\DeclareUnicodeCharacter{03C9}{\ensuremath{\omega}}
+\DeclareUnicodeCharacter{0393}{\ensuremath{\Gamma}}
+\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+\DeclareUnicodeCharacter{039B}{\ensuremath{\Lambda}}
+\DeclareUnicodeCharacter{03A3}{\ensuremath{\Sigma}}
+\DeclareUnicodeCharacter{03A6}{\ensuremath{\Phi}}
+\DeclareUnicodeCharacter{03A9}{\ensuremath{\Omega}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+\DeclareUnicodeCharacter{226A}{\ensuremath{\ll}}
+\DeclareUnicodeCharacter{226B}{\ensuremath{\gg}}
+\DeclareUnicodeCharacter{223C}{\ensuremath{\sim}}
+\DeclareUnicodeCharacter{221D}{\ensuremath{\propto}}
+\DeclareUnicodeCharacter{221E}{\ensuremath{\infty}}
+\DeclareUnicodeCharacter{221A}{\ensuremath{\surd}}
+\DeclareUnicodeCharacter{2202}{\ensuremath{\partial}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{21D2}{\ensuremath{\Rightarrow}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2026}{\ldots}
+\DeclareUnicodeCharacter{2713}{\ensuremath{\checkmark}}
+\DeclareUnicodeCharacter{2080}{\ensuremath{_0}}
+\DeclareUnicodeCharacter{2081}{\ensuremath{_1}}
+\DeclareUnicodeCharacter{2082}{\ensuremath{_2}}
+\DeclareUnicodeCharacter{2083}{\ensuremath{_3}}
+\DeclareUnicodeCharacter{2084}{\ensuremath{_4}}
+\DeclareUnicodeCharacter{2085}{\ensuremath{_5}}
+\DeclareUnicodeCharacter{2086}{\ensuremath{_6}}
+\DeclareUnicodeCharacter{2087}{\ensuremath{_7}}
+\DeclareUnicodeCharacter{2088}{\ensuremath{_8}}
+\DeclareUnicodeCharacter{2089}{\ensuremath{_9}}
+\DeclareUnicodeCharacter{2070}{\ensuremath{^{0}}}
+\DeclareUnicodeCharacter{2074}{\ensuremath{^{4}}}
+\DeclareUnicodeCharacter{2075}{\ensuremath{^{5}}}
+\DeclareUnicodeCharacter{2076}{\ensuremath{^{6}}}
+\DeclareUnicodeCharacter{2077}{\ensuremath{^{7}}}
+\DeclareUnicodeCharacter{2078}{\ensuremath{^{8}}}
+\DeclareUnicodeCharacter{2079}{\ensuremath{^{9}}}
+\DeclareUnicodeCharacter{207B}{\ensuremath{^{-}}}
+\DeclareUnicodeCharacter{207A}{\ensuremath{^{+}}}
+
+% ---- layout ----
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55ex plus 0.2ex}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.4em}
+\titleformat{\section}{\sffamily\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.0ex plus 0.6ex minus 0.3ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.4ex plus 0.4ex minus 0.2ex}{0.4ex}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\textfloatsep}{10pt plus 3pt minus 3pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+% ---- metadata: passed in by scripts/summary_pdf.py from the "% key:" lines ----
+\makeatletter
+\providecommand\SumTitle{\textcolor{red}{(build with scripts/summary\_pdf.py)}}
+\providecommand\SumSlug{?}
+\providecommand\SumStudy{?}       % the study slug (the parent study, for a task summary)
+\providecommand\SumViewPath{?}    % <slug> or <study>/<task>: the viewer anchor
+\providecommand\SumStatus{?}
+\providecommand\SumPeriod{?}
+\providecommand\SumUpdated{?}
+\providecommand\SumCovers{?}
+\begingroup\catcode`\#=12 \catcode`\~=12
+\gdef\Sum@web{https://submit.mit.edu/~lavezzo/alphaS/studies/#}
+\endgroup
+
+% ---- macros for the body ----
+% \taskref{261008-task}: cite the task a number comes from; links to its viewer page.
+\newcommand\taskref[1]{{\small\sffamily[\href{\Sum@web\SumStudy/#1}{#1}]}}
+% \logref{2026-07-02}: cite a dated entry of a single-layer study (no task dirs).
+\newcommand\logref[1]{{\small\sffamily[\href{\Sum@web\SumViewPath:logbook}{log #1}]}}
+% \viewerlink{<study>/<task>}{text}: any other page of the viewer.
+\newcommand\viewerlink[2]{\href{\Sum@web#1}{#2}}
+\newcommand\logbooklink[1]{\href{\Sum@web\SumViewPath:logbook}{#1}}
+% \code{path/or_flag}: typewriter, breaks at / and _, underscores need no escaping.
+\newcommand\code{\nolinkurl}
+% \caveat{...}: a comparability caveat set off before the number it qualifies.
+\newcommand\caveat[1]{{\color{sumwarn}\small\sffamily\textbf{Caveat.}}~{\small\itshape #1}}
+% physics shorthands
+\newcommand\alphas{\ensuremath{\alpha_\mathrm{s}}}
+\newcommand\dalphas{\ensuremath{\Delta\alpha_\mathrm{s}}}
+\newcommand\pT{\ensuremath{p_\mathrm{T}}}
+\newcommand\ptll{\ensuremath{p_\mathrm{T}^{\ell\ell}}}
+\newcommand\qT{\ensuremath{q_\mathrm{T}}}
+\newcommand\yll{\ensuremath{y^{\ell\ell}}}
+
+% the answer box: \begin{answer} ... \end{answer}, one or two sentences with the key number
+\newsavebox\Sum@box
+\newenvironment{answer}
+  {\par\vspace{1.2ex}\noindent\begin{lrbox}{\Sum@box}%
+   \begin{minipage}{\dimexpr\linewidth-3pt-2\fboxsep\relax}\vspace{1pt}%
+   {\sffamily\small\bfseries\color{sumblue}Answer}\par\vspace{1pt}}
+  {\vspace{1pt}\end{minipage}\end{lrbox}%
+   \hbox{{\color{sumrule}\vrule width 3pt}\colorbox{sumbox}{\usebox{\Sum@box}}}%
+   \par\vspace{0.8ex}}
+
+\newcommand\SummaryTitleBlock{%
+  {\sffamily\footnotesize\color{sumgray}%
+   \alphas\ analysis\,\textperiodcentered\,study summary\hfill status: \SumStatus\par}%
+  \vspace{3pt}%
+  {\sffamily\LARGE\bfseries\SumTitle\par}%
+  \vspace{5pt}%
+  {\small\color{sumgray}%
+   \texttt{\SumViewPath}\enspace\textperiodcentered\enspace period \SumPeriod
+   \enspace\textperiodcentered\enspace written \SumUpdated
+   \enspace\textperiodcentered\enspace covers logbook through \textbf{\SumCovers}\par
+   Full record: \logbooklink{logbook}
+   \enspace\textperiodcentered\enspace web page: \href{\Sum@web\SumViewPath}{\nolinkurl{submit.mit.edu/~lavezzo/alphaS/studies}}%
+   \enspace\textperiodcentered\enspace plots in each task directory\par}%
+  \vspace{4pt}{\color{sumgray}\hrule height 0.4pt}\vspace{2pt}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\scriptsize\color{sumgray}\alphas\ study summary\enspace\textperiodcentered\enspace\texttt{\SumViewPath}\enspace\textperiodcentered\enspace covers logbook through \SumCovers}
+\fancyfoot[R]{\sffamily\scriptsize\color{sumgray}\thepage}
+\makeatother
+
+\hypersetup{pdftitle={\SumTitle}}
+
+\begin{document}
+\thispagestyle{fancy}
+\SummaryTitleBlock
+
+\begin{answer}
+On Arne Reimers's Stage-24 massive-quark card (real Z data, \alphas\ blinded, 65 AD parameters), the exact
+speed/memory stack (SCETlib !46 + !49 + !50 + the !43 HVP memo) cuts one full cold nominal fit from
+\textbf{15.4\,h / 7.06M CPU-s / 197\,GB to 4.0\,h / 1.81M CPU-s / 67\,GB}. Replacing the cold exact minimisation by
+\textbf{Gauss-Newton for 150 iterations, then a warm exact trust-constr leg with spectral preconditioning} cuts the
+minimisation a further 5.2$\times$ (1.757M $\to$ 0.340M CPU-s, about 18$\times$ below the baseline). Every
+configuration reaches the same minimum ($\le 8\times10^{-6}\sigma$ in any parameter, $\le 7\times10^{-7}\sigma$ in
+\alphas). \emph{Caveats:} single runs from one cold start on one card and model; Gauss-Newton alone does
+\emph{not} converge.
+\end{answer}
+
+% ============================================================================================
+\section{Motivation and question}
+
+Over the autumn we wrote several SCETlib-AD and rabbit changes aimed at fit cost: a PDF-member derivative off the
+clad tape (scetlib-cms !46), shared $\mu_F$ fits (!49), cheaper HVPs (!50), a per-point HVP memo (!43), and a
+Gauss-Newton (GN) curvature mode (!47 with rabbit \#244/\#251/\#250 and WRemnants \#806). Each had been timed only
+alone and on older massless caches. The study asked what each piece buys, alone and stacked, on the heaviest current
+setup, Arne Reimers's massive $b$/$c$ \code{bT_qT} fit (Stage 24 physics: heavy-quark window nuisances and matching
+scales, 65 AD parameters, softplus NP, QED off), rebuilt end to end on SCETlib \code{autodiff-sigmaul} and WRemnants
+\code{main}. The deliverable is wall time, CPU-seconds and peak memory per fit phase, a same-minimum check, and a
+merge recommendation. When the first full fits showed that GN does not converge on its own, the question widened to
+\emph{which minimiser recipe} is fastest. A timing rule (Luca) applied to every job: its own 128 physical cores
+(\code{taskset}, NUMA node 0, THP off, \code{threads=128}), CPU-s next to wall and peak RSS, and identical conditions
+for compared variants. Concurrent per-call runs interfered (25--47\,\% slower on the second NUMA node), so every
+quoted number comes from runs taken one at a time on cores 0--127 \taskref{261217-percall-timings}.
+
+% ============================================================================================
+\section{Setup and method}
+
+\textbf{Inputs.} The AD cache \code{hq_btqt_s24_261215} has 770 bins ($Q$ 60--120\,GeV $\times$ 11 $|Y|$ bins to 2.5
+$\times$ 70 \qT\ bins to 100\,GeV, Arne's grid), N$^3$LL+NNLO, CT18ZNNLO, heavy-quark selection \code{bT_qT} with
+window and matching-scale nuisances, \code{tanh_2_softplus} NP ($s=0.02$), QED ISR off, and Arne's integration
+precision $10^{-3}$. Its NP anchor is the FranksVals point, and it needs a local \code{kMaxParams} 64$\to$65 patch
+\taskref{261215-cache-build}. Against live SCETlib it agrees to $\le 1.8\times10^{-14}$ at the anchor and
+$\le 2.6\times10^{-4}$ at displaced PDF/\alphas\ points (target $10^{-3}$), Jacobians and HVPs to $\le
+3.4\times10^{-6}$ in $\mathrm{d}\ln\sigma$, and its central equals Arne's on all bins \taskref{261217-cache-qualify}. The chain (massive theory correction, histmaker, setupRabbit card) runs on WRemnants
+\code{main} + \#808 (the HQ name bridge)
+\taskref{261216-chain-prep}\,\taskref{261217-chain-run}. The fit is the real-data reco Z $\ptll\times\yll$ card with
+\code{SCETlibADParamModel}: 57 of 65 AD parameters float, plus 2 envelope parameters; \code{lambda4_nu} is frozen
+as in Arne's Stage 24; the softplus NP domain is imposed as hard trust-constr constraints together with the lattice
+CS term (\code{fitterAD.sh} \code{--constraints} \code{--lattice}); 3733 parameters in total. \alphas\ is blinded: only differences between fits
+are quoted.
+
+\textbf{Builds.} \emph{F} is the baseline SCETlib tree (\code{autodiff-sigmaul} afaf4b08 + !40/!41/!42/!44 + the 65
+patch). \emph{M}, \emph{P}, \emph{H} add !49, !46, !50 respectively, and \emph{MPH} adds all three. !43 and !47
+are Python overlays. All builds are bitwise identical to F on 10 HQ-cache bins, except !46, which differs at
+round-off (Jacobian $\le 8\times10^{-13}$) \taskref{261216-bench-builds}. A harness times rabbit's own \code{loss_val_grad}/\code{_hessp}/\code{_hess} on the
+real Fitter and counts HVPs requested vs executed \taskref{261216-percall-harness}.
+
+\textbf{Fits.} \emph{E0} = F with exact curvature and \emph{E1} = MPH + !43 exact are full cold fits with every
+phase timed \taskref{261218-timed-fits}. G1--G3 are the same fits with GN curvature. The recipe runs
+(\emph{R100/R150/R200}: GN capped at $N$ iterations, then the preconditioned exact leg; \emph{X40}: 40 cold exact
+iterations, then the same leg) are minimisation only \taskref{261219-recipe-retime}. \emph{S0}/\emph{S1} are the
+projected-\ptll\ saturated step on F/MPH \taskref{261219-saturated-subfit}. Figure~\ref{fig:pipeline} shows where
+each piece acts.
+
+\begin{figure}[htb]
+  \centering\small\sffamily
+  \begin{tikzpicture}[node distance=3mm and 4mm,
+      box/.style={draw=sumrule,fill=sumbox,rounded corners=2pt,align=center,
+                  inner sep=3pt,minimum height=10mm,text width=29mm,font=\scriptsize\sffamily},
+      lab/.style={font=\scriptsize\sffamily\bfseries,text=sumgray,anchor=east},
+      arr/.style={-{Stealth[length=2mm]},thick,sumgray}]
+    \node[box] (a) {\textbf{load cache} (once)\\!49: shared $\mu_F$ fits\\RSS 192 $\to$ 56\,GB};
+    \node[box,right=of a] (b) {\textbf{every value+grad / HVP}\\!46: PDF blend off tape ($\sim$4$\times$)\\!50: $-$8\,\% per HVP on !46};
+    \node[box,right=of b] (c) {\textbf{every HVP request}\\!43: per-point memo\\(skips repeats; post-fit\\Hessians 2,3 free)};
+    \node[box,right=of c] (d) {\textbf{post-fit}\\1 dense Hessian\\(57 HVPs) + impacts};
+    \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+    \node[lab] at ([xshift=-2mm]a.west) {stack};
+    \node[box,below=4mm of a,fill=white] (e) {\textbf{leg 1: GN, cold}\\150 it, GN curvature\\no SCETlib HVPs (!47)};
+    \node[box,right=of e,fill=white] (f) {\textbf{once at hand-off}\\exact Hessian $H$, whiten\\with $|H|=Q|\Lambda|Q^\top$};
+    \node[box,right=of f,fill=white] (g) {\textbf{leg 2: exact}\\warm trust-constr,\\whitened frame, gtol $10^{-6}$};
+    \node[box,right=of g,fill=white] (h) {same minimum\\as E0/E1\\$\to$ post-fit as above};
+    \draw[arr] (e)--(f); \draw[arr] (f)--(g); \draw[arr] (g)--(h);
+    \node[lab] at ([xshift=-2mm]e.west) {recipe};
+  \end{tikzpicture}
+  \caption{Top: where the exact stack acts in a fit. !49 is a memory change at cache load. !46 and !50 make every
+    SCETlib value+gradient and HVP cheaper. !43 avoids re-running HVPs already done at the same point. All are bitwise
+    or round-off identical to F. Bottom: the two-leg recipe. Leg 1 is \code{--minimizerParamModelCurvature} \code{approximate}; the whitening is rabbit's full-scope spectral preconditioner (\code{--precondition} \code{--preconditionParams}~\code{'.*'} \code{--preconditionBlocks}~\code{none}
+    \code{--preconditionTransform}~\code{spectral},
+    \code{rabbit/preconditioner.py::_factorise_spectral}), which takes $|\Lambda|$, so an indefinite start is fine. \taskref{261217-percall-timings}\,\taskref{261219-gn-precond}}
+  \label{fig:pipeline}
+\end{figure}
+
+% ============================================================================================
+\section{Results}
+
+\subsection{The exact stack: 3.9$\times$ less CPU and 3$\times$ less memory, at the same minimum}
+
+\caveat{The per-call ratios are $\pm$10\,\%: three repeats of F drifted by up to 16\,\% in CPU-s overnight at constant
+instruction counts.} Per call (Fig.~\ref{fig:percall}), !46 is the large win: value+gradient, HVP and the dense
+Hessian cost 0.23--0.27 of F's CPU-s. !49 changes memory, not time: peak RSS drops from 192 to 56\,GB, while CPU-s
+moves 6--13\,\%, within the noise. !50 is invisible alone but saves 8\,\% per HVP on top of !46 (806 vs 876 CPU-s). !43 leaves per-call cost unchanged
+and cuts the number of calls instead: in a scripted minimiser+post-fit sequence F executes 198 of 201 requested
+HVPs and !43 only 80, and post-fit Hessians 2 and 3 take 1.2\,s instead of about 1450\,s
+\taskref{261217-percall-timings}.
+
+
+
+\begin{figure}[htb]
+  \centering
+  \begin{subfigure}[t]{0.55\linewidth}\centering
+    \includegraphics[width=\linewidth]{summary_figs/percall_ablation.pdf}\caption{Per call, relative to F; peak RSS.}\label{fig:percall}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.44\linewidth}\centering
+    \includegraphics[width=\linewidth]{summary_figs/phases_cpu_recipe.pdf}\caption{One full cold fit, CPU-s by phase.}\label{fig:phases}\end{subfigure}
+  \caption{(a) Per-call CPU-s of each build relative to F (grey: $\pm$10\,\% drift of repeated F runs), and peak RSS.
+    F per call: value+gradient $\sim$1.6k CPU-s, HVP $\sim$3.2k, dense Hessian 182k. \taskref{261217-percall-timings}
+    (b) Full cold fit by phase; R150's setup and post-fit are E1's (projection; post-fit detail in
+    \code{261219-summary-figs/postfit_cpu.pdf}). \taskref{261218-timed-fits}\,\taskref{261219-recipe-retime}
+    All runs alone on cores 0--127; made in \code{summary_figs/} from the task tables.}
+\end{figure}
+
+\begin{table}[htb]
+  \centering\small
+  \caption{One full nominal fit, cold start, one run each, alone on cores 0--127. Same-minimum rows: E1 vs E0, R150
+    vs E1 (E0 = E1), in post-fit $\sigma$. R150 ran minimisation only; its post-fit is E1's, so its totals are
+    projections.}
+  \label{tab:headline}
+  \begin{tabular}{lrrr}
+    \toprule
+     & E0: F, exact & E1: MPH+!43, exact & R150: E1 build, GN $\to$ precond. \\
+    \midrule
+    minimisation iterations          & 112 & 151 & 150 + 28 \\
+    SCETlib HVPs executed            & 1902 & 1976 (2701 req.) & 242 \\
+    minimisation wall [h]            & 13.87 & 3.85 & 0.76 \\
+    minimisation CPU [$10^6$ CPU-s]  & 6.355 & 1.757 & 0.340 \\
+    post-fit (all) [CPU-s] & 686k (90 min) & 48.7k (6.5 min) & = E1 \\
+    total wall [h]                   & 15.41 & 3.98 & $\approx$0.9 (projected) \\
+    total CPU [$10^6$ CPU-s]         & 7.06 & 1.81 & $\approx$0.39 (projected) \\
+    peak RSS [GB]                    & 197 & 67 & 63 (minimisation) \\
+    \midrule
+    $\Delta$loss vs reference        & ref. & $4\times10^{-11}$ & $7\times10^{-11}$ \\
+    max $|\Delta x|/\sigma$ (any param.)  & ref. & $8\times10^{-7}$ & $7.6\times10^{-6}$ \\
+    $\dalphas/\sigma$                & ref. & $-2.4\times10^{-7}$ & $1.2\times10^{-7}$ \\
+    \midrule
+    source & \multicolumn{2}{c}{\taskref{261218-timed-fits}} & \taskref{261219-recipe-retime} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In full fits (Table~\ref{tab:headline}, Fig.~\ref{fig:phases}), E1 costs 0.26 of E0's CPU-s and 34\,\% of its memory.
+The covariance, impacts and hists agree to $\le 2\times10^{-6}$ (relative), and no constraint is active at the
+minimum \taskref{261218-timed-fits}. The post-fit shrinks most (90 $\to$ 6.5\,min): F computes three dense Hessians, the
+!43 memo serves the second and third. Per-call costs $\times$ call counts predict both minimisations to within 5\,\%.
+For the measurement: the stack changes no number, and its per-call gains carry over to any minimiser.
+
+
+
+\subsection{GN 150 iterations, then preconditioned exact: 5.2$\times$ cheaper minimisation than E1}
+
+\caveat{Minimisation only, real card, the MPH+!43 build; each run alone under the timing rule; single runs.}
+Figure~\ref{fig:recipes} shows the recipe runs. R150 reaches E1's minimum in 2724\,s / 0.340M CPU-s against E1's
+13875\,s / 1.757M (5.1$\times$ less wall, 5.2$\times$ less CPU) and E0's 6.355M ($\sim$18$\times$). R200 costs 8\,\%
+more and R100 27\,\% more \taskref{261219-recipe-retime}. The two ingredients separate cleanly. X40 keeps E1's
+first 40 iterations and adds the preconditioned leg: 2.8$\times$ against E1, which is the preconditioner alone.
+Swapping the cold exact first leg for GN (X40 $\to$ R150) gains another 1.8$\times$, for two reasons: a GN iteration
+costs $\sim$0.7k CPU-s against $\sim$7.7k for a cold exact one, and from GN's endpoint the exact leg needs 28
+iterations instead of 51. Below $\sim$150 iterations GN hands over before it has entered the TMD valley (R100 ends $+0.37$ in
+loss, 2.1$\sigma$ off in \code{hq_mum_c}), the reference Hessian misses the soft direction, and the exact leg
+crawls. From 150 to 200 the cost is flat; GN is deterministic, so a cap only truncates its path.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.8\linewidth]{summary_figs/loss_vs_time_recipes.pdf}
+  \caption{Loss minus E1's minimum against trust-constr iteration (left; second leg appended), minimisation wall
+    (centre) and CPU-s (right, log axes). Cold exact fits E0 (F) and E1 (MPH+!43), and the two-leg recipes on MPH+!43.
+    Every run alone on cores 0--127, THP off, so the time axes are directly comparable. Setups excluded; each warm
+    leg includes its $\sim$400\,s reference Hessian (the flat step). Real card, \alphas\ blinded; single runs.
+    \taskref{261219-recipe-retime}}
+  \label{fig:recipes}
+\end{figure}
+
+\subsection{Gauss-Newton alone, and other minimisers, do not reach the minimum}
+
+\caveat{Apart from G1--G3, these runs used shared, partly cross-NUMA cores. Compare iterations and $\Delta$loss, not
+time.} All three GN ladder fits stopped at the 600-iteration limit, 0.053--0.058 above the minimum, 1.1--1.2$\sigma$
+off in $\lambda_2$/$\delta\lambda_2$ (\alphas\ within 0.014$\sigma$). All three then crashed in the post-fit on a
+non-positive-definite Hessian, so they give no covariance \taskref{261218-timed-fits}. Lowering the initial barrier
+($10^{-3}$, $10^{-4}$) does not rescue GN (+0.022, +0.019 after 600 iterations). Trust-krylov without constraints
+stalls at +2.1 (exact) or +262 (GN) \taskref{261219-gn-convergence}. Trust-krylov with all-C$^2$ soft walls fails
+from a cold start: the exact fit crawls along the union row's $\lambda_4$ face at +220 (\alphas\ $-9.2\sigma$), and
+GN stalls at +254 \taskref{261219-c2-walls}. A warm exact leg from GN's endpoint converges, but unpreconditioned it saves only 17\,\% against E1
+\taskref{261219-gn-convergence}; preconditioned, that leg is 5.4$\times$ cheaper \taskref{261219-gn-precond}. Among
+single-leg configurations only E1 converged (Fig.~\ref{fig:minimisers}).
+
+
+
+\begin{figure}[htb]
+  \centering
+  \begin{minipage}[c]{0.47\linewidth}\includegraphics[width=\linewidth]{summary_figs/all_minimisers_vs_iteration.pdf}\end{minipage}\hfill
+  \begin{minipage}[c]{0.5\linewidth}
+  \caption{Loss minus the exact minimum against iteration, cold fits on MPH: E1 (exact trust-constr, hard
+    constraints), G3 and B1/B2 (GN, initial barrier 0.1/$10^{-3}$/$10^{-4}$), CE/CG (trust-krylov, no constraints,
+    exact/GN), D (trust-krylov with C$^2$ walls, exact/GN). CE, CG and D-exact were stopped by hand once stalled.
+    Only E1 reaches the $10^{-4}$ criterion. Real card, blinded. \taskref{261219-loss-trajectories}}
+  \label{fig:minimisers}\end{minipage}
+\end{figure}
+
+\textbf{Why the last stretch is slow (interpretation).} The GN endpoints, the exact fits' plateau at
+$\sim$0.02 above the minimum (where E1 spends $\sim$65\,\% of its CPU) and R100's crawl all sit in the same
+place: a curved, nearly degenerate valley in the TMD shape parameters $\lambda_2$/$\delta\lambda_2$/$\lambda_4$,
+with corr$(\lambda_2,\delta\lambda_2)=-0.997$ and condition number $\kappa\sim10^6$
+\taskref{261219-constraint-options}\,\taskref{261219-gn-convergence}. At the minimum the softplus-smoothed
+$L_2(0)\approx5\times10^{-8}$, i.e.\ the TMD small-$b$ turn-on is switched off at $Y=0$. GN drops the
+$\sum_k(\partial L/\partial y_k)\,\partial^2 y_k$ term, and its curvature is wrong in this valley: the exact Hessian
+at G3's end is indefinite, with 2 negative eigenvalues. GN's quadratic model therefore mispredicts and its trust
+radius collapses. Unpreconditioned trust-constr's spherical trust region zig-zags along the valley. Whitening with $|H|$ taken once inside the valley makes it round, and the curvature changes little over
+the remaining $\sim$1$\sigma$. This fits every run but is not checked directly (the eigen-spectrum along the
+path was not measured), and, as Luca cautioned, may be specific to this model.
+
+\subsection{The saturated sub-fit: 5.0$\times$ cheaper with the stack, identical test}
+
+\caveat{Single runs, each alone on cores 0--127; warm from E0 (S0, build F) and E1 (S1, MPH+!43); fitterAD's
+saturated step, already preconditioned, no GN.} The projected-\ptll\ saturated step costs 4.29M CPU-s / 9.35\,h /
+198\,GB on F and 0.853M / 1.88\,h / 66\,GB with the stack: 5.0$\times$ in CPU and wall
+(Fig.~\ref{fig:sat}). Per executed HVP the cost falls from 4.4k to 1.0k CPU-s. The !43 memo serves 14\,\% of the
+sub-fit's HVP requests and the whole preconditioner reference Hessian (10\,s instead of 30\,min). The test result is
+identical: 2$\Delta$NLL $= 72.103$ for 39 ndf, $p=0.099\,\%$, in both builds (agreeing to $5\times10^{-8}$), end
+points within $1.1\times10^{-3}\sigma$. (The projection fails while the full saturated test passes, 734.28/775,
+$p=85\,\%$: the known CT18Z pattern, \code{saturated_gof_tests.md}~\S6, not the build.) A full \code{fitterAD.sh} fit including the saturated tests costs 2.66M
+CPU-s on the stack against 11.35M on F (4.3$\times$) \taskref{261219-saturated-subfit}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.66\linewidth]{summary_figs/subfit_loss_vs_time.pdf}
+  \caption{Projected-\ptll\ saturated sub-fit: loss minus each run's own final loss against iteration, wall and
+    CPU-s. S1 (MPH+!43, blue) vs S0 (F, purple). The paths agree for $\sim$40 iterations and then split at
+    round-off. S0 needs fewer iterations, but each costs $\sim$5.8$\times$ more. Final losses agree to
+    $2.5\times10^{-11}$. Preconditioner excluded from the time axis. Real card, blinded; single runs.
+    \taskref{261219-saturated-subfit}}
+  \label{fig:sat}
+\end{figure}
+
+% ============================================================================================
+\section{Robustness, systematics and caveats}
+
+All exact and recipe fits agree to $\le 8\times10^{-6}\sigma$ in parameters, with identical covariance and impacts
+(E1), constraint values (no active face) and saturated test (S0/S1): the speed-ups trade no accuracy. Not covered:
+(i)~\emph{one cold start}; the recipe's hand-off point depends on GN's path, so other starts matter most for it.
+(ii)~\emph{Single runs}; identical work drifted up to 16\,\% in CPU-s, so ratios below $\sim$1.2 are not
+significant, while the 4--18$\times$ effects are far outside. (iii)~\emph{One card and model}; per-call gains should
+carry over to any card using these SCETlib paths, the minimiser findings (valley, GN failure, cap 150) may not.
+(iv)~The recipe's post-fit is projected from E1. (v)~Per-call costs $\times$ counts under-predict the
+saturated sub-fit by 10--29\,\% (rabbit overhead of the 3771-parameter model?), not chased
+\taskref{261219-saturated-subfit}. Failed configurations: Sec.~3.3; walled trust-krylov
+as a \emph{warm} leg was not tested \taskref{261219-c2-walls}.
+
+% ============================================================================================
+\section{What changed}
+
+\begin{itemize}
+  \item \textbf{SCETlib MRs} !43, !46, !47, !49, !50 (scetlib-cms; open, !49/!50 draft): per-MR evidence (costs,
+    agreement) in \code{MR_EVIDENCE.md}, sent to the MR owners on 12-19. Its full-fit paragraph predates the final
+    numbers; use Table~\ref{tab:headline}.
+  \item \textbf{WRemnants \#808} (HQ name bridge, \code{scetlib-ad-hq-names}, a60ae3ab), needed by the whole chain: CI
+    green, ready for review, \emph{open, not merged} (checked 2026-12-20).
+  \item \textbf{\code{fitterAD.sh} two-leg recipe}: \emph{in progress} (\code{261220-fitterad-two-leg}, no result
+    yet): default cold exact $\sim$40 it $\to$ warm preconditioned exact; \code{--gauss-newton}: GN 200 it $\to$ the
+    same. Today \code{--gauss-newton}'s second call is \code{--noFit} and would crash at GN's non-minimum.
+  \item \textbf{Local only, not pushed:} C$^2$ union-row wall scale, \#807 refusal lifted (4c4c7ba5 / 480b7c75,
+    diff in \code{261219-c2-walls/}; no evidence it helps); SCETlib \code{kMaxParams}=65 patch (no MR, by
+    decision); XRootD-before-TF workaround for the v69 \code{--lattice} segfault \taskref{261216-chain-prep}.
+  \item \textbf{knowledge/}: six lessons promoted on 12-19 (barrier plateau and GN in
+    \code{rabbit_minimizer_tolerances.md}, new \code{scetlib_ad_heavy_quarks.md}, cache-build, bootstrap and workflow
+    notes). On 12-20 a curator
+    pass (uncommitted at writing) added the recipe and the valley to \code{rabbit_minimizer_tolerances.md},
+    flagged as one-model evidence. Analysis defaults and cards are unchanged.
+\end{itemize}
+
+% ============================================================================================
+\section{Conclusions and open items}
+
+For the \alphas\ fit the stack is pure gain: the same minimum, covariance, impacts and saturated test at a quarter of
+the CPU and a third of the memory. With the two-leg minimiser (GN only as a first leg) a full nominal fit on this
+card takes about an hour on 128 cores instead of 15\,h, which makes scans, toys and systematic variations
+affordable. Open: \textbf{(1)}~recipe robustness from several starts, and repeat runs for scatter.
+\textbf{(2)}~Luca's decisions: GN cap 150 or 200, the \code{fitterAD.sh} change, the local C$^2$ wall code.
+\textbf{(3)}~A runcard heavy-quark factor $f$ is AD $\theta=2\log_2 f$, so a unit prior on
+\code{hq_blend}/\code{hq_mum} is a $\sqrt2$ variation, not 2 \taskref{261217-cache-qualify}; open with Arne/SCETlib.
+\textbf{(4)}~$L_2(0)\approx0$ at the minimum: a physics question on the softplus NP form, likely the origin of the
+valley. \textbf{(5)}~Possible double counting of the card's PDF $b$/$c$-mass nuisances with the massive resummation.
+
+\end{document}
