@@ -23,7 +23,7 @@ and a recommendation of which components to merge.
 
 - **State (12-20, closing):** all benchmark work DONE; SUMMARY.pdf written; knowledge updated; `fitterAD.sh`
   two-leg recipe committed and validated; everything pushed to WRemnantsHelpers. Handed off: WRemnants #808 →
-  alphas-34; the SCETlib kMaxParams 65 MR → alphas-a2.
+  alphas-a2 (offered after alphas-34 declined; pending); the SCETlib kMaxParams 65 MR → alphas-a2.
 - **Next action:** none in this study. Open items for whoever picks it up: robustness of the recipe from several cold
   starts; the extra post-fit Hessian under the preconditioner; HQ AD θ = factor √2 (ask Arne); L2(0) ≈ 0 physics;
   the eigen-spectrum check of the valley; the local C² wall code (no PR, no evidence it helps).
@@ -84,7 +84,7 @@ and a recommendation of which components to merge.
   "leg 1 converged" branch is untested in a real fit; `--gauss-newton` needs the GN rabbit (#244/#251/#250).
 - Handoffs (Luca: close here): WRemnants #808 → session alphas-34; the new SCETlib MR kMaxParams 64 → 65 → session
   alphas-a2 (messages sent with full context). alphas-a2 ACCEPTED (owner of !50): branch `ad-capacity-65` on plain
-  afaf4b08, building in v69; it pushes + opens the draft MR on Luca's direct go. #808 acceptance by alphas-34 pending.
+  afaf4b08, building in v69; it pushes + opens the draft MR on Luca's direct go. #808: alphas-34 DECLINED (kept on the JAX-port work by Luca); re-offered to alphas-a2 (same HQ setup), acceptance pending; if refused, back to Luca.
 - MR_EVIDENCE.md corrected (E0 13.87 h / 112 it; E1 67 GB; !47 section = final GN result); the five peer sessions
   told.
 - Pushed to WRemnantsHelpers: the study (text files only; npz/hdf5 on ceph, images not tracked), fitterAD.sh, and
